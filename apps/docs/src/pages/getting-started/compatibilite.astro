@@ -59,10 +59,11 @@ const tocEntries = [
                 <li>pour le thème du starter-kit : <code>light-dark()</code>, <code>color-mix()</code>, <code>oklch()</code>, <code>@layer</code> et l'imbrication CSS.</li>
             </ul>
             <p>
-                Les tests automatisés tournent sur les dernières versions de Chromium, Firefox et
-                WebKit, les moteurs de Chrome et Edge, de Firefox et de Safari. Les versions minimales
-                sont déduites des données de compatibilité des fonctionnalités utilisées, pas d'un
-                test sur chaque version. En dessous, le comportement n'est pas garanti.
+                L'intégration continue exécute les tests sur les dernières versions de Chromium et
+                Firefox, les moteurs de Chrome et Edge et de Firefox. WebKit, le moteur de Safari,
+                n'est pas encore en intégration continue : les mainteneurs le lancent à la main avant une PR qui touche le cœur.
+                Les versions minimales sont déduites des données de compatibilité des fonctionnalités
+                utilisées, pas d'un test sur chaque version. En dessous, le comportement n'est pas garanti.
             </p>
             <p>
                 Sur Chrome et Edge avant la version 125, <code>:state()</code> n'existe pas : les états personnalisés
