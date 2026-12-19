@@ -45,7 +45,8 @@ export type ArAlertVariant = 'success' | 'warning' | 'error' | 'info';
  *
  * @cssState hiding - L'alerte est en cours de fermeture (animation de sortie).
  *
- * @event {CustomEvent<{ id: string | undefined }>} ar-alert-close - Émis après la fermeture de l'alerte (fin de transition).
+ * @event {CustomEvent<{ id: string | undefined }>} ar-alert-close - Émis au clic sur le bouton de fermeture, avant la fermeture. Annuler l'événement garde l'alerte visible. @cancelable
+ * @event {CustomEvent<{ id: string | undefined }>} ar-alert-closed - Émis une fois l'alerte masquée (fin de transition). L'alerte reste dans le DOM avec l'attribut `hidden` : à l'application de la retirer ou de la réafficher.
  *
  * @tagname ar-alert
  */
@@ -53,7 +54,7 @@ export class ArAlert extends ArianeElement {
     static override styles = [styles];
 
     // @ignore
-    static readonly DEFAULT_VARIANT: ArAlertVariant = 'error';
+    static readonly DEFAULT_VARIANT: ArAlertVariant = 'info';
     // @ignore
     static readonly DEFAULT_NOTIFICATION = false;
 
@@ -61,7 +62,9 @@ export class ArAlert extends ArianeElement {
 
     /**
      * ID de l'élément à focus après la fermeture de l'alerte.
-     * Quand défini, affiche le bouton de fermeture.
+     * Quand défini, affiche le bouton de fermeture : une fermeture exige une destination de focus,
+     * sinon le focus serait perdu avec le bouton. Au clic, `ar-alert-close` (annulable) est émis, puis
+     * l'alerte est masquée (attribut `hidden`) sans être retirée du DOM, et `ar-alert-closed` est émis.
      */
     @property({ reflect: true, type: String, attribute: 'next-focus' })
     nextFocus?: string;
@@ -77,7 +80,7 @@ export class ArAlert extends ArianeElement {
      * Type d'alerte. Détermine la couleur et l'icône affichées.
      */
     @property({ reflect: true, type: String })
-    variant: ArAlertVariant | (string & {}) = 'error';
+    variant: ArAlertVariant | (string & {}) = 'info';
 
     /**
      * Indique si l'alerte est en cours de fermeture (animation de sortie).
@@ -221,7 +224,10 @@ export class ArAlert extends ArianeElement {
     }
 
     private _hide = (): void => {
-        if (!this.canBeHidden) return;
+        if (!this.canBeHidden || this.hiding) return;
+        if (emitEvent(this, 'ar-alert-close', { cancelable: true }).defaultPrevented) return;
+        // L'application a pu retirer l'alerte dans son gestionnaire : plus rien à animer.
+        if (!this.isConnected) return;
         this.hiding = true;
         // Le passage de l'état :state(hiding) par Lit n'est pas synchrone : on attend
         // updateComplete pour qu'il ait pu matcher avant de mesurer la durée de transition.
@@ -232,15 +238,15 @@ export class ArAlert extends ArianeElement {
         });
     };
 
-    /** Supprime l'alerte du DOM et reporte le focus après la fin de la transition CSS */
+    /** Masque l'alerte (sans la retirer du DOM) et reporte le focus après la fin de la transition CSS */
     private _finishHide = (): void => {
         if (!this.canBeHidden || !this.hiding) return;
         // Idempotent : le thème anime opacity ET transform, donc `transitionend` se déclenche
         // deux fois (une par propriété) — sans ce reset, le second appel repasserait la garde.
         this.hiding = false;
 
-        emitEvent(this, 'ar-alert-close');
-        this.remove();
+        this.hidden = true;
+        emitEvent(this, 'ar-alert-closed');
 
         const $focusableElement = document.getElementById(
             `${(this.nextFocus as string).replace('#', '')}`,
