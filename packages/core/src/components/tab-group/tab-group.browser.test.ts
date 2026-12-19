@@ -3,7 +3,7 @@
  * Tests nécessitant un vrai navigateur (Chromium via @web/test-runner) :
  *   - Navigation clavier (flèches, Home, End, Enter/Space)
  *   - Activation automatique vs manuelle
- *   - scroll-hints (has-overflow-start / has-overflow-end)
+ *   - scroll-hints (:state(overflow-start) / :state(overflow-end))
  */
 import { fixture, html, expect, aTimeout } from '@open-wc/testing';
 import type { ArTabGroup } from './tab-group.js';
@@ -326,7 +326,7 @@ describe('ar-tab-group — browser', () => {
     // ── overflow tracking (toujours actif) ────────────────────────────────
 
     describe('overflow tracking', () => {
-        it('ajoute has-overflow-end quand le contenu déborde', async () => {
+        it('pose :state(overflow-end) quand le contenu déborde', async () => {
             const wrapper = await fixture<HTMLElement>(html`
                 <div style="width: 100px; overflow: hidden;">
                     <ar-tab-group>
@@ -341,10 +341,10 @@ describe('ar-tab-group — browser', () => {
             `);
             const el = wrapper.querySelector<ArTabGroup>('ar-tab-group')!;
             await aTimeout(50);
-            expect(el.classList.contains('has-overflow-end')).to.equal(true);
+            expect(el.matches(':state(overflow-end)')).to.equal(true);
         });
 
-        it("n'ajoute pas has-overflow-start si scroll à 0", async () => {
+        it('ne pose pas :state(overflow-start) si scroll à 0', async () => {
             const wrapper = await fixture<HTMLElement>(html`
                 <div style="width: 100px; overflow: hidden;">
                     <ar-tab-group>
@@ -359,10 +359,10 @@ describe('ar-tab-group — browser', () => {
             `);
             const el = wrapper.querySelector<ArTabGroup>('ar-tab-group')!;
             await aTimeout(50);
-            expect(el.classList.contains('has-overflow-start')).to.equal(false);
+            expect(el.matches(':state(overflow-start)')).to.equal(false);
         });
 
-        it('les classes overflow restent à jour après disconnect+reconnect', async () => {
+        it('les états overflow restent à jour après disconnect+reconnect', async () => {
             const wrapper = await fixture<HTMLElement>(html`
                 <div style="width: 100px; overflow: hidden;">
                     <ar-tab-group>
@@ -383,7 +383,7 @@ describe('ar-tab-group — browser', () => {
             await aTimeout(50);
             el.scrollNav('end', 999);
             await aTimeout(200);
-            expect(el.classList.contains('has-overflow-start')).to.equal(true);
+            expect(el.matches(':state(overflow-start)')).to.equal(true);
         });
     });
 

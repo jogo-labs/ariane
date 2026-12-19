@@ -53,7 +53,7 @@ variants:
           </ar-tab-group>
     - name: scroll-buttons
       label: Boutons de scroll
-      description: La méthode publique `scrollNav(direction, amount?)` permet de piloter facilement le défilement de la tablist sans accéder au shadow DOM. Dans l'exemple suivante, les boutons sont affichés/masqués via CSS `:has()` en fonction des classes `has-overflow-start` / `has-overflow-end`.
+      description: La méthode publique `scrollNav(direction, amount?)` permet de piloter facilement le défilement de la tablist sans accéder au shadow DOM. Dans l'exemple suivante, les boutons sont affichés/masqués via CSS `:has()` en fonction des états `:state(overflow-start)` / `:state(overflow-end)`.
       html: |
           <style>
             .demo-scroll-nav {
@@ -89,8 +89,8 @@ variants:
                 right: -2.3rem;
             }
 
-            .demo-scroll-nav:not(:has(ar-tab-group.has-overflow-start)) .btn-start,
-            .demo-scroll-nav:not(:has(ar-tab-group.has-overflow-end)) .btn-end {
+            .demo-scroll-nav:not(:has(ar-tab-group:state(overflow-start))) .btn-start,
+            .demo-scroll-nav:not(:has(ar-tab-group:state(overflow-end))) .btn-end {
                 opacity: 0.3;
                 pointer-events: none;
             }
@@ -115,16 +115,16 @@ variants:
           </div>
     - name: scroll-hints
       label: Scroll hints
-      description: Les classes `has-overflow-start` et `has-overflow-end` sont posées automatiquement sur l'hôte. Cette démo branche un `mask-image` CSS sur ces classes pour signaler l'overflow en temps réel — aucun attribut requis.
+      description: Les états `:state(overflow-start)` et `:state(overflow-end)` sont posés automatiquement sur l'hôte, sans toucher à son attribut `class`. Cette démo branche un `mask-image` CSS sur ces états pour signaler l'overflow en temps réel — aucun attribut requis.
       html: |
           <style>
-              .demo-scroll ar-tab-group.has-overflow-start:not(.has-overflow-end)::part(nav) {
+              .demo-scroll ar-tab-group:state(overflow-start):not(:state(overflow-end))::part(nav) {
                   mask-image: linear-gradient(to right, transparent, black 3rem);
               }
-              .demo-scroll ar-tab-group.has-overflow-end:not(.has-overflow-start)::part(nav) {
+              .demo-scroll ar-tab-group:state(overflow-end):not(:state(overflow-start))::part(nav) {
                   mask-image: linear-gradient(to left, transparent, black 3rem);
               }
-              .demo-scroll ar-tab-group.has-overflow-start.has-overflow-end::part(nav) {
+              .demo-scroll ar-tab-group:state(overflow-start):state(overflow-end)::part(nav) {
                   mask-image: linear-gradient(
                       to right,
                       transparent,
@@ -156,7 +156,7 @@ variants:
                   --ar-tab-group-border-bottom-width: 0;
               }
               .demo-top ar-tab {
-                  --ar-tab-active-shadow: inset 0 3px 0 var(--ar-color-interactive);
+                  --ar-tab-selected-shadow: inset 0 3px 0 var(--ar-color-interactive);
               }
 
               .demo-pill ar-tab-group {
@@ -164,7 +164,7 @@ variants:
                 --ar-tab-group-border-bottom-width: 0;
               }
               .demo-pill ar-tab {
-                  --ar-tab-active-shadow: none;
+                  --ar-tab-selected-shadow: none;
                   border-radius: 9999px;
               }
               .demo-pill ar-tab::part(tab--selected) {
@@ -231,7 +231,7 @@ Le tablist utilise un scroll horizontal natif (`overflow-x: auto`). Les onglets 
 
 ### À votre charge
 
-- **Nommer le tablist** : si la page contient plusieurs `ar-tab-group`, ajoutez l'attribut `label` sur chacun — il devient l'`aria-label` du tablist, permettant aux lecteurs d'écran de les distinguer.
+- **Nommer le tablist** : si la page contient plusieurs `ar-tab-group`, ajoutez l'attribut `tabs-label` sur chacun — il devient l'`aria-label` du tablist, permettant aux lecteurs d'écran de les distinguer.
 - **Libellés des onglets** : le texte visible de l'onglet est son nom accessible. Évitez les onglets avec des icônes seules sans texte alternatif (`aria-label` sur `ar-tab`).
 
 ## Utilisation

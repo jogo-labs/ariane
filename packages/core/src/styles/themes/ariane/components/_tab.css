@@ -5,7 +5,7 @@
     --ar-tab-padding-x: 1.5rem;
     --ar-tab-padding-y: 1rem;
 
-    --ar-tab-active-shadow: inset 0 -2px 0 var(--ar-color-primary-70);
+    --ar-tab-selected-shadow: inset 0 -2px 0 var(--ar-color-primary-70);
 
     --ar-tab-focus-ring-offset: -2px;
     --ar-tab-focus-ring-color: var(--ar-focus-ring-color);
@@ -20,13 +20,13 @@ ar-tab-group {
         gap: 0;
     }
 
-    &.has-overflow-start:not(.has-overflow-end)::part(nav) {
+    &:state(overflow-start):not(:state(overflow-end))::part(nav) {
         mask-image: linear-gradient(to right, transparent, black 3rem);
     }
-    &.has-overflow-end:not(.has-overflow-start)::part(nav) {
+    &:state(overflow-end):not(:state(overflow-start))::part(nav) {
         mask-image: linear-gradient(to left, transparent, black 3rem);
     }
-    &.has-overflow-start.has-overflow-end::part(nav) {
+    &:state(overflow-start):state(overflow-end)::part(nav) {
         mask-image: linear-gradient(
             to right,
             transparent,
@@ -56,7 +56,7 @@ ar-tab {
         background: transparent;
     }
 
-    &:hover:not(:state(disabled)):not(:state(active))::part(tab) {
+    &:hover:not(:state(disabled)):not(:state(selected))::part(tab) {
         color: var(--ar-color-text);
         background: transparent;
         box-shadow: inset 0 -2px 0 var(--ar-color-text);

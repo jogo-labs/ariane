@@ -892,14 +892,14 @@ const codeDatepicker = `<ar-datepicker
         --ar-tab-group-border-bottom-width: 0px;
         display: block;
 
-        &.has-overflow-start:not(.has-overflow-end)::part(nav) {
+        &:state(overflow-start):not(:state(overflow-end))::part(nav) {
             mask-image: linear-gradient(to right, transparent, black 3rem);
         }
 
-        &.has-overflow-end:not(.has-overflow-start)::part(nav) {
+        &:state(overflow-end):not(:state(overflow-start))::part(nav) {
             mask-image: linear-gradient(to left, transparent, black 3rem);
         }
-        &.has-overflow-start.has-overflow-end::part(nav) {
+        &:state(overflow-start):state(overflow-end)::part(nav) {
             mask-image: linear-gradient(
                 to right,
                 transparent,
@@ -929,7 +929,7 @@ const codeDatepicker = `<ar-datepicker
     ar-tab.try-tab {
         --ar-tab-padding-x: 0.45rem;
         --ar-tab-padding-y: 0.45rem;
-        --ar-tab-active-shadow: none;
+        --ar-tab-selected-shadow: none;
         --ar-tab-focus-ring-offset: -3px;
         --ar-tab-focus-ring-color: var(--doc-ember-hi);
         border-radius: 50px;
@@ -945,17 +945,17 @@ const codeDatepicker = `<ar-datepicker
                 color 0.35s var(--doc-ease);
         }
 
-        &:not([active]):hover::part(tab) {
+        &:not([selected]):hover::part(tab) {
             border: 1px solid var(--doc-on-dark-line);
         }
 
-        &[active]::part(tab--selected) {
+        &[selected]::part(tab--selected) {
             background: var(--doc-paper);
             color: var(--doc-ink);
         }
 
-        /* Pastille active : aplat ambre, l'anneau de focus doit y repasser en encre. */
-        &[active] {
+        /* Pastille sélectionnée : aplat ambre, l'anneau de focus doit y repasser en encre. */
+        &[selected] {
             --ar-tab-focus-ring-color: var(--doc-ink);
         }
     }

@@ -19,12 +19,12 @@ import styles from './tab-group.styles.js';
  * @csspart nav       - Zone scrollable (overflow-x: auto).
  * @csspart tabs      - div[role="tablist"].
  *
- * Les classes `has-overflow-start` et `has-overflow-end` sont ajoutées automatiquement sur l'hôte
- * quand le contenu de la tablist déborde à gauche ou à droite.
- *
  * @cssprop --ar-tab-group-border-top-width - Épaisseur du trait séparateur en haut de la la tablist. Mettre à 1px pour l'activer.
  * @cssprop --ar-tab-group-border-bottom-width - Épaisseur du trait séparateur sous la tablist. Mettre à 1px pour l'activer.
  * @cssprop --ar-tab-group-border-color - Couleur du trait séparateur sous la tablist.
+ *
+ * @cssState overflow-start - Le contenu de la tablist déborde au début (il y a du contenu masqué avant).
+ * @cssState overflow-end   - Le contenu de la tablist déborde à la fin (il y a du contenu masqué après).
  *
  * @event {CustomEvent<{ id: string | undefined, active: string }>} ar-tab-group-change - Émis quand l'onglet actif change.
  *
@@ -36,8 +36,8 @@ export class ArTabGroup extends ArianeElement {
     /** Nom de l'onglet actif. Si absent, le premier onglet non-disabled s'active. */
     @property({ reflect: true, useDefault: true }) active = '';
 
-    /** aria-label sur le tablist — recommandé si plusieurs ar-tab-group sur la page. */
-    @property({ reflect: true, useDefault: true }) label = '';
+    /** Nom accessible du tablist (`aria-label`) — recommandé si plusieurs ar-tab-group sur la page. */
+    @property({ attribute: 'tabs-label', reflect: true, useDefault: true }) tabsLabel = '';
 
     /** Active le mode manuel : les flèches déplacent le focus sans activer l'onglet. */
     @property({ attribute: 'manual-activation', reflect: true, type: Boolean })
@@ -166,7 +166,7 @@ export class ArTabGroup extends ArianeElement {
         return html`
             <div part="tab-group">
                 <div part="nav">
-                    <div part="tabs" role="tablist" aria-label=${this.label || nothing}>
+                    <div part="tabs" role="tablist" aria-label=${this.tabsLabel || nothing}>
                         <slot name="tab"></slot>
                     </div>
                 </div>
@@ -205,7 +205,7 @@ export class ArTabGroup extends ArianeElement {
             tab.setAttribute('role', 'tab');
             tab.setAttribute('aria-controls', panel?.id ?? `${pfx}-panel-${tab.panel}`);
             tab.setAttribute('aria-selected', String(isActive));
-            tab.active = isActive;
+            tab.selected = isActive;
             tab.setAttribute('tabindex', isActive ? '0' : '-1');
             if (tab.disabled) {
                 tab.setAttribute('aria-disabled', 'true');
@@ -309,9 +309,9 @@ export class ArTabGroup extends ArianeElement {
 
         const update = () => {
             const scrollLeft = Math.abs(nav.scrollLeft);
-            this.classList.toggle('has-overflow-start', scrollLeft > 0);
-            this.classList.toggle(
-                'has-overflow-end',
+            this.toggleState('overflow-start', scrollLeft > 0);
+            this.toggleState(
+                'overflow-end',
                 Math.ceil(scrollLeft + nav.clientWidth) < nav.scrollWidth,
             );
         };
