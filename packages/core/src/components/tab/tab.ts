@@ -13,16 +13,16 @@ import styles from './tab.styles.js';
  * @slot - Libellé de l'onglet.
  *
  * @csspart tab - Racine du composant.
- * @csspart tab--selected - Wrapper du slot quand l'onglet est actif (variante d'état de `tab`, propriété `active` pilotée par ar-tab-group).
+ * @csspart tab--selected - Wrapper du slot quand l'onglet est sélectionné (variante d'état de `tab`, propriété `selected` pilotée par ar-tab-group).
  *
  * @cssprop --ar-tab-padding-x - Padding horizontal.
  * @cssprop --ar-tab-padding-y - Padding vertical.
- * @cssprop --ar-tab-active-shadow - box-shadow complet sur part="tab--selected" quand actif. Repli `inset 0 -2px 0 Highlight` si aucun thème n'est chargé — sans lui, l'onglet actif est visuellement indiscernable des autres.
+ * @cssprop --ar-tab-selected-shadow - box-shadow complet sur part="tab--selected" quand l'onglet est sélectionné. Repli `inset 0 -2px 0 Highlight` si aucun thème n'est chargé — sans lui, l'onglet sélectionné est visuellement indiscernable des autres.
  * @cssprop --ar-tab-focus-ring-offset - Décalage de la bague de focus. Valeur négative = inset (non coupée par le conteneur overflow du tab-group). Repli `-2px` si aucun thème n'est chargé — sans lui, l'anneau de focus peut être rogné par le conteneur `overflow-x: auto` du tab-group. Surcharge le token global --ar-focus-ring-offset pour ce composant.
  * @cssprop --ar-tab-focus-ring-color - Couleur de la bague de focus de l'onglet (cascade vers --ar-focus-ring-color). Repli `ButtonText` si aucun thème n'est chargé (WCAG 2.4.7).
  *
  * @cssState disabled - L'onglet est désactivé.
- * @cssState active   - L'onglet est actif (sélectionné).
+ * @cssState selected - L'onglet est sélectionné (actif).
  *
  * @tagname ar-tab
  */
@@ -36,10 +36,10 @@ export class ArTab extends ArianeElement {
     @property({ reflect: true, type: Boolean }) disabled = false;
 
     /**
-     * Vrai quand l'onglet est actif (sélectionné).
+     * Vrai quand l'onglet est sélectionné (actif), comme `aria-selected`.
      * @readonly Piloté par ar-tab-group — ne pas modifier directement.
      */
-    @property({ reflect: true, type: Boolean }) active = false;
+    @property({ reflect: true, type: Boolean }) selected = false;
 
     private _registry?: TabGroupRegistry | undefined;
 
@@ -69,8 +69,8 @@ export class ArTab extends ArianeElement {
                 this._registry?.notifyTabChanged(this);
             }
         }
-        if (changed.has('active')) {
-            this.toggleState('active', this.active);
+        if (changed.has('selected')) {
+            this.toggleState('selected', this.selected);
         }
     }
 
@@ -93,6 +93,6 @@ export class ArTab extends ArianeElement {
     };
 
     override render() {
-        return html`<div part="tab${this.active ? ' tab--selected' : ''}"><slot></slot></div>`;
+        return html`<div part="tab${this.selected ? ' tab--selected' : ''}"><slot></slot></div>`;
     }
 }

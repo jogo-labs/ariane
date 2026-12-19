@@ -19,13 +19,13 @@ export default css`
         margin-block-end: calc(-1 * var(--ar-tab-group-border-bottom-width, 0px));
     }
 
-    :host([active]:not([disabled])) {
+    :host([selected]:not([disabled])) {
         cursor: default;
     }
 
     [part~='tab--selected'] {
-        /* a11y-fallback: indicateur d'onglet actif indiscernable sans thème (WCAG 2.4.7) */
-        box-shadow: var(--ar-tab-active-shadow, inset 0 -2px 0 Highlight);
+        /* a11y-fallback: indicateur d'onglet sélectionné indiscernable sans thème (WCAG 2.4.7) */
+        box-shadow: var(--ar-tab-selected-shadow, inset 0 -2px 0 Highlight);
     }
 
     :host([disabled]) {

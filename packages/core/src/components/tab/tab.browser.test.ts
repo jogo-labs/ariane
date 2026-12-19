@@ -26,13 +26,13 @@ describe('ar-tab — browser', () => {
             expect(el.matches(':state(disabled)')).to.equal(true);
         });
 
-        it('expose :state(active) synchronisé avec active', async () => {
+        it('expose :state(selected) synchronisé avec selected', async () => {
             el = await fixture(html`<ar-tab panel="a">A</ar-tab>`);
-            expect(el.matches(':state(active)')).to.equal(false);
+            expect(el.matches(':state(selected)')).to.equal(false);
 
-            el.active = true;
+            el.selected = true;
             await el.updateComplete;
-            expect(el.matches(':state(active)')).to.equal(true);
+            expect(el.matches(':state(selected)')).to.equal(true);
         });
     });
 });

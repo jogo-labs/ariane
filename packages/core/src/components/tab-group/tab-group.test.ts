@@ -70,36 +70,36 @@ describe('ArTabGroup', () => {
 
     // ── Réflexion des attributs à vide (#324) ───────────────────────────────
 
-    describe('attributs active et label non réfléchis à vide', () => {
-        it("n'écrit ni active ni label au premier rendu", async () => {
+    describe('attributs active et tabs-label non réfléchis à vide', () => {
+        it("n'écrit ni active ni tabs-label au premier rendu", async () => {
             el = await fixture(DEFAULT_HTML);
             await waitForUpdate(el);
             expect(el.hasAttribute('active')).toBe(false);
-            expect(el.hasAttribute('label')).toBe(false);
+            expect(el.hasAttribute('tabs-label')).toBe(false);
         });
 
-        it('reflète active et label quand ils ont une valeur ; revenus à vide, les attributs restent', async () => {
+        it('reflète active et tabs-label quand ils ont une valeur ; revenus à vide, les attributs restent', async () => {
             el = await fixture(DEFAULT_HTML);
             el.active = 'b';
-            el.label = 'Mon groupe';
+            el.tabsLabel = 'Mon groupe';
             await waitForUpdate(el);
             expect(el.getAttribute('active')).toBe('b');
-            expect(el.getAttribute('label')).toBe('Mon groupe');
+            expect(el.getAttribute('tabs-label')).toBe('Mon groupe');
             el.active = '';
-            el.label = '';
+            el.tabsLabel = '';
             await waitForUpdate(el);
             // Comme un attribut natif (`id`) : une fois posé, l'attribut reste, même vide.
             expect(el.getAttribute('active')).toBe('');
-            expect(el.getAttribute('label')).toBe('');
+            expect(el.getAttribute('tabs-label')).toBe('');
         });
 
         it('lit toujours les attributs posés dans le HTML', async () => {
             el = await fixture(
-                '<ar-tab-group active="b" label="Mon groupe"><ar-tab panel="a">A</ar-tab><ar-tab panel="b">B</ar-tab><ar-tab-panel name="a">PA</ar-tab-panel><ar-tab-panel name="b">PB</ar-tab-panel></ar-tab-group>',
+                '<ar-tab-group active="b" tabs-label="Mon groupe"><ar-tab panel="a">A</ar-tab><ar-tab panel="b">B</ar-tab><ar-tab-panel name="a">PA</ar-tab-panel><ar-tab-panel name="b">PB</ar-tab-panel></ar-tab-group>',
             );
             await waitForUpdate(el);
             expect(el.active).toBe('b');
-            expect(el.label).toBe('Mon groupe');
+            expect(el.tabsLabel).toBe('Mon groupe');
         });
     });
 
@@ -136,7 +136,7 @@ describe('ArTabGroup', () => {
         });
 
         it('active vaut chaîne vide', () => expect(el.active).toBe(''));
-        it('label vaut chaîne vide', () => expect(el.label).toBe(''));
+        it('tabsLabel vaut chaîne vide', () => expect(el.tabsLabel).toBe(''));
         it('manualActivation vaut false', () => expect(el.manualActivation).toBe(false));
     });
 
@@ -236,10 +236,10 @@ describe('ArTabGroup', () => {
 
     // ── label ──────────────────────────────────────────────────────────────
 
-    describe('attribut label', () => {
+    describe('attribut tabs-label', () => {
         it('pose aria-label sur le tablist', async () => {
             el = await fixture(`
-                <ar-tab-group label="Navigation principale">
+                <ar-tab-group tabs-label="Navigation principale">
                     <ar-tab panel="a">A</ar-tab>
                     <ar-tab-panel name="a">A</ar-tab-panel>
                 </ar-tab-group>

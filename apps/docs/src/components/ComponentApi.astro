@@ -111,7 +111,7 @@ const codeImportNpm = `import '@ariane-ui/core/dist/components/${slug}/index.js'
             Pour un import manuel, voici comment vous y prendre.
         </p>
 
-        <ar-tab-group active="cdn" label="Méthode d'import" class="api-tabs import-tabs">
+        <ar-tab-group active="cdn" tabs-label="Méthode d'import" class="api-tabs import-tabs">
             <ar-tab panel="cdn">CDN</ar-tab>
             <ar-tab panel="npm">npm</ar-tab>
 
@@ -135,7 +135,7 @@ const codeImportNpm = `import '@ariane-ui/core/dist/components/${slug}/index.js'
                 <HeadingAnchor id="api-usage" label="Configuration" />
             </div>
 
-            <ar-tab-group active={firstUsageCategory} label="API de configuration" class="api-tabs">
+            <ar-tab-group active={firstUsageCategory} tabs-label="API de configuration" class="api-tabs">
                 {usageCategories.map((cat) => (
                     <ar-tab panel={cat.key}>
                         <span>{cat.label}</span><span class="api-tab-count">&nbsp;{cat.count}</span>
@@ -258,7 +258,7 @@ const codeImportNpm = `import '@ariane-ui/core/dist/components/${slug}/index.js'
                 <HeadingAnchor id="api-theming" label="Personnalisation" />
             </div>
 
-            <ar-tab-group active={firstThemingCategory} label="API de personnalisation" class="api-tabs">
+            <ar-tab-group active={firstThemingCategory} tabs-label="API de personnalisation" class="api-tabs">
                 {themingCategories.map((cat) => (
                     <ar-tab panel={cat.key}>
                         <span>{cat.label}</span><span class="api-tab-count">&nbsp;{cat.count}</span>
@@ -439,7 +439,7 @@ const codeImportNpm = `import '@ariane-ui/core/dist/components/${slug}/index.js'
         display: block;
         --ar-tab-padding-x: .9rem;
 
-        ar-tab:not([active]):hover .api-tab-count {
+        ar-tab:not(:state(selected)):hover .api-tab-count {
             color: var(--doc-text);
         }
     }
