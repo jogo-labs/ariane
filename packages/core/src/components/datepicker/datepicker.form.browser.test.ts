@@ -52,13 +52,26 @@ describe('ar-datepicker — formulaire', () => {
             expect(el.inputElement.value).to.equal('01/05/2026');
         });
 
-        it('restaure la valeur posée par propriété avant le premier rendu', async () => {
+        it("une valeur posée par propriété n'est pas la valeur par défaut : reset la vide", async () => {
             const form = await fixture<HTMLFormElement>('<form></form>');
             const el = document.createElement('ar-datepicker') as ArDatepicker;
             el.name = 'd';
             el.value = '2026-01-10';
             form.append(el);
             await el.updateComplete;
+            form.reset();
+            await el.updateComplete;
+            expect(el.value).to.equal('');
+        });
+
+        it('defaultValue posée par propriété avant le premier rendu est restaurée', async () => {
+            const form = await fixture<HTMLFormElement>('<form></form>');
+            const el = document.createElement('ar-datepicker') as ArDatepicker;
+            el.name = 'd';
+            el.defaultValue = '2026-01-10';
+            form.append(el);
+            await el.updateComplete;
+            expect(el.value).to.equal('2026-01-10');
             el.value = '2026-02-20';
             await el.updateComplete;
             form.reset();

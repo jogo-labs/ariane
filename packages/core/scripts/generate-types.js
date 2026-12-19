@@ -158,12 +158,15 @@ export function buildSource(cem, namedTypes) {
         );
 
         const lines = [];
-        for (const m of publicProperties(decl)) {
+        const members = publicProperties(decl);
+        const memberNames = new Set(members.map((m) => m.name));
+        for (const m of members) {
             const t = typeText(m.type);
             need(t, `${tag}.${m.name}`);
             const optional = /\bundefined\b/.test(t) ? t : `${t} | undefined`;
             lines.push(`        ${q(m.name)}?: ${optional};`);
-            if (m.attribute && m.attribute !== m.name) {
+            // Un attribut qui porte le nom d'une autre propriété (`defaultValue` ↔ `value`) ne s'ajoute pas.
+            if (m.attribute && m.attribute !== m.name && !memberNames.has(m.attribute)) {
                 lines.push(`        '${m.attribute}'?: ${optional};`);
             }
         }

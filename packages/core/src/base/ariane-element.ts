@@ -17,7 +17,7 @@ export class ArianeElement extends LitElement {
      * l'attribut comme le fait la propriété native.
      * @internal
      */
-    @property({ reflect: true }) override lang!: string;
+    @property({ reflect: true, useDefault: true }) override lang = '';
 
     override connectedCallback(): void {
         super.connectedCallback();

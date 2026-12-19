@@ -130,7 +130,7 @@ Le calendrier suit le pattern [APG Date Picker Dialog](https://www.w3.org/WAI/AR
 
 ### À votre charge
 
-- **Label** : toujours fournir un label via la prop `label` ou le slot `label`.
+- **Label** : toujours fournir un nom au champ, via la prop `label`, le slot `label` ou un `<label for>` externe (son texte est copié dans le nom accessible de l'input au rendu, voir [Formulaires](/getting-started/controles-de-formulaire#label-focus)). Un avertissement est émis en développement si aucun n'est présent.
 - **Hint** : pour un autre contenu que le hint par défaut, utiliser le slot `hint` (jamais `placeholder`, qui disparaît à la saisie). Il remplace le hint par défaut, exemple de date et plage `min`/`max` compris : à répéter si nécessaire.
 - **Annonce des erreurs** : le composant n'annonce pas un message d'erreur à son apparition. À la soumission d'un formulaire, affichez un récapitulatif des erreurs et placez le focus dessus ou sur le premier champ en erreur (voir [Formulaires](/getting-started/controles-de-formulaire#annoncer)).
 - **Focus des jours** : l'indicateur de focus visible (<WcagRef criterion="2.4.7" summary="Focus Visible : le composant recevant le focus clavier doit être visuellement identifiable." />) est porté par `--ar-datepicker-day-focus-ring-color`/`-width`/`-offset`. `--ar-datepicker-day-focus-border-color` est cosmétique : le redéfinir n'affecte pas la garantie WCAG 2.4.7.

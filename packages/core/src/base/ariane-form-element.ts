@@ -1,4 +1,4 @@
-import type { PropertyValues } from 'lit';
+import { LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ArianeElement } from './ariane-element.js';
 
@@ -24,6 +24,12 @@ const VALID_STATE = Object.freeze({
  * cascade `<fieldset disabled>`, l'API de validation standard déléguée à `ElementInternals`, et la
  * réinitialisation par `form.reset()`.
  *
+ * Porte la valeur comme un `<input>` natif : `value` est la valeur courante (propriété seulement),
+ * `defaultValue` (attribut `value`) la valeur par défaut que `form.reset()` restaure. Tant que `value`
+ * n'a pas été écrite (par l'application ou l'utilisateur), elle suit `defaultValue`. Délègue le focus
+ * au contrôle interne (`delegatesFocus`) : `focus()` et un clic sur un `<label for>` externe y
+ * arrivent.
+ *
  * Un composant dérivé signale sa validité avec `setComponentValidity()` (jamais directement avec
  * `internals.setValidity()`, qui écraserait une erreur posée par `setCustomValidity()`), et surcharge
  * `formReset()` pour revenir à sa valeur initiale.
@@ -40,8 +46,25 @@ const VALID_STATE = Object.freeze({
 export class ArianeFormElement extends ArianeElement {
     static formAssociated = true;
 
+    // `focus()` et le clic sur un `<label for>` externe focalisent le premier contrôle du shadow DOM.
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     /** Identifie le champ dans `FormData`. */
     @property({ reflect: true, useDefault: true }) name = '';
+
+    /**
+     * Valeur par défaut : l'attribut `value`, restaurée par `form.reset()`. Comme `<input>`, l'attribut
+     * n'est pas réécrit quand `value` change.
+     */
+    @property({ attribute: 'value', reflect: true, useDefault: true }) defaultValue = '';
+
+    /**
+     * Valeur courante, propriété seulement. Suit `defaultValue` tant qu'elle n'a pas été écrite.
+     */
+    @property({ attribute: false }) value = '';
 
     /** Désactive le champ et exclut sa valeur du formulaire. */
     @property({ reflect: true, type: Boolean }) disabled = false;
@@ -62,6 +85,9 @@ export class ArianeFormElement extends ArianeElement {
     private _customMessage = '';
     private _interacted = false;
     private _silentCheck = false;
+    /** Vrai une fois `value` écrite ailleurs que par la synchronisation avec `defaultValue`. */
+    private _valueDirty = false;
+    private _syncedValue = '';
 
     constructor() {
         super();
@@ -81,6 +107,14 @@ export class ArianeFormElement extends ArianeElement {
         super.connectedCallback();
         // `internals` n'existe qu'à partir d'ici : applique ce qui a été posé avant la connexion.
         this._applyValidity();
+    }
+
+    override willUpdate(changed: PropertyValues<this>): void {
+        super.willUpdate(changed);
+        if (changed.has('defaultValue') && !this._valueDirty) {
+            this.value = this._syncedValue = this.defaultValue;
+        }
+        if (changed.has('value') && this.value !== this._syncedValue) this._valueDirty = true;
     }
 
     override updated(changed: PropertyValues<this>): void {
@@ -103,10 +137,36 @@ export class ArianeFormElement extends ArianeElement {
      * @internal
      */
     formResetCallback(): void {
+        this._valueDirty = false;
+        this.value = this._syncedValue = this.defaultValue;
         this._interacted = false;
         this._syncValidationStates();
         this.requestUpdate();
         this.formReset();
+    }
+
+    /**
+     * Appelé par le navigateur pour restaurer l'état du champ (retour arrière, rechargement).
+     * Seul le mode `restore` est traité : `state` est alors la valeur passée à `setFormValue()`.
+     * @internal
+     */
+    formStateRestoreCallback(
+        state: string | File | FormData | null,
+        mode: 'restore' | 'autocomplete',
+    ): void {
+        if (mode === 'restore' && typeof state === 'string') this.value = state;
+    }
+
+    /**
+     * Texte des `<label>` externes associés (`<label for>` ou englobants), lu au moment de l'appel.
+     * Le shadow DOM bloque la référence ARIA vers eux : un composant dérivé s'en sert pour nommer son
+     * contrôle interne quand il n'a ni `label` ni slot de label.
+     */
+    protected get externalLabelText(): string {
+        return [...this.labels]
+            .map((label) => label.textContent?.trim() ?? '')
+            .filter(Boolean)
+            .join(' ');
     }
 
     /**

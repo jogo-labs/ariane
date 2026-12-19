@@ -34,6 +34,24 @@ const box = {
 };
 
 describe('generate-types', () => {
+    it("n'ajoute pas un attribut qui porte le nom d'une autre propriété (defaultValue ↔ value)", () => {
+        const field = {
+            ...box,
+            members: [
+                {
+                    kind: 'field',
+                    name: 'defaultValue',
+                    type: { text: 'string' },
+                    attribute: 'value',
+                },
+                { kind: 'field', name: 'value', type: { text: 'string' } },
+            ],
+        };
+        const source = buildSource(cem(field), named);
+        expect(source.match(/\bvalue\?:/g)).toHaveLength(1);
+        expect(source).toContain('defaultValue?: string | undefined;');
+    });
+
     it('liste les éléments personnalisés triés par balise', () => {
         const two = {
             modules: [
