@@ -41,10 +41,9 @@ describe('ArAlert', () => {
             el = await fixture('<ar-alert></ar-alert>');
         });
 
-        it('variant est error par défaut (la valeur par défaut est appliquée au rendu uniquement)', () => {
-            // La propriété JS est undefined — DEFAULT_VARIANT est utilisé dans le template,
-            // pas comme valeur initiale de la propriété.
-            expect(el.variant).toBe('error');
+        it('variant est info par défaut (role="status", pas d\'annonce assertive)', () => {
+            expect(el.variant).toBe('info');
+            expect(el.getAttribute('role')).toBe('status');
         });
 
         it('nextFocus est undefined par défaut', () => {
@@ -341,14 +340,14 @@ describe('ArAlert', () => {
             expect((el as unknown as { hiding: boolean }).hiding).toBe(true);
         });
 
-        it('émet ar-alert-close après transitionend quand hiding=true (thème avec transition réelle)', async () => {
+        it('émet ar-alert-closed après transitionend quand hiding=true (thème avec transition réelle)', async () => {
             el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
             // Force une durée de transition non nulle (simule un thème chargé) pour exercer
             // le chemin asynchrone : sans ça, _shouldAnimate() renverrait false en happy-dom
             // (aucune feuille de style chargée) et la fermeture serait synchrone.
             el.style.transitionDuration = '0.3s';
             const handler = vi.fn();
-            el.addEventListener('ar-alert-close', handler);
+            el.addEventListener('ar-alert-closed', handler);
 
             // Simule le clic → hiding=true
             (requirePart(el, 'close-button') as HTMLButtonElement).click();
@@ -368,11 +367,11 @@ describe('ArAlert', () => {
             // simultanément (opacity + transform). Par spec, `transitionend` se déclenche
             // une fois PAR PROPRIÉTÉ transitionnée — donc deux fois de suite ici. Sans reset
             // de `hiding` dans `_finishHide`, le second appel repasserait la garde et
-            // ré-émettrait ar-alert-close / redonnerait le focus une seconde fois.
+            // ré-émettrait ar-alert-closed / redonnerait le focus une seconde fois.
             el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
             el.style.transitionDuration = '0.3s';
             const handler = vi.fn();
-            el.addEventListener('ar-alert-close', handler);
+            el.addEventListener('ar-alert-closed', handler);
 
             (requirePart(el, 'close-button') as HTMLButtonElement).click();
             await waitForUpdate(el);
@@ -394,7 +393,7 @@ describe('ArAlert', () => {
 
             el = await fixture('<ar-alert next-focus="btn-retour-sans-theme"></ar-alert>');
             const handler = vi.fn();
-            el.addEventListener('ar-alert-close', handler);
+            el.addEventListener('ar-alert-closed', handler);
 
             // Aucun style inline, aucune feuille de thème chargée en environnement de test :
             // getComputedStyle(el).transitionDuration vaut '' (→ 0) en happy-dom par défaut.
@@ -403,16 +402,18 @@ describe('ArAlert', () => {
 
             // La fermeture doit être synchrone : pas de transitionend nécessaire.
             expect(handler).toHaveBeenCalledOnce();
-            expect(el.isConnected).toBe(false);
+            // L'alerte reste dans le DOM, masquée : c'est à l'application de la retirer.
+            expect(el.isConnected).toBe(true);
+            expect(el.hidden).toBe(true);
             expect(document.activeElement).toBe(target);
 
             target.remove();
         });
 
-        it("n'émet pas ar-alert-close si hiding=false au transitionend", async () => {
+        it("n'émet pas ar-alert-closed si hiding=false au transitionend", async () => {
             el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
             const handler = vi.fn();
-            el.addEventListener('ar-alert-close', handler);
+            el.addEventListener('ar-alert-closed', handler);
 
             // Pas de clic → hiding reste false
             el.dispatchEvent(new Event('transitionend'));
@@ -436,6 +437,50 @@ describe('ArAlert', () => {
             expect(document.activeElement).not.toBe(target);
 
             target.remove();
+        });
+
+        it("ar-alert-close est annulable : annulé, l'alerte reste visible et ne se ferme pas", async () => {
+            el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
+            const closed = vi.fn();
+            el.addEventListener('ar-alert-close', (e) => {
+                expect(e.cancelable).toBe(true);
+                e.preventDefault();
+            });
+            el.addEventListener('ar-alert-closed', closed);
+            (requirePart(el, 'close-button') as HTMLButtonElement).click();
+            await waitForUpdate(el);
+            expect(closed).not.toHaveBeenCalled();
+            expect(el.hidden).toBe(false);
+            expect((el as unknown as { hiding: boolean }).hiding).toBe(false);
+        });
+
+        it('ar-alert-close est émis avant la fermeture, ar-alert-closed après', async () => {
+            el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
+            const order: string[] = [];
+            el.addEventListener('ar-alert-close', () => order.push(`close:${el.hidden}`));
+            el.addEventListener('ar-alert-closed', () => order.push(`closed:${el.hidden}`));
+            (requirePart(el, 'close-button') as HTMLButtonElement).click();
+            await waitForUpdate(el);
+            expect(order).toEqual(['close:false', 'closed:true']);
+        });
+
+        it("si l'application retire l'alerte dans ar-alert-close, rien n'est émis après", async () => {
+            el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
+            const closed = vi.fn();
+            el.addEventListener('ar-alert-close', () => el.remove());
+            el.addEventListener('ar-alert-closed', closed);
+            (requirePart(el, 'close-button') as HTMLButtonElement).click();
+            await waitForUpdate(el);
+            expect(closed).not.toHaveBeenCalled();
+        });
+
+        it("l'application peut réafficher l'alerte masquée (hidden = false)", async () => {
+            el = await fixture('<ar-alert next-focus="btn-retour"></ar-alert>');
+            (requirePart(el, 'close-button') as HTMLButtonElement).click();
+            await waitForUpdate(el);
+            expect(el.hidden).toBe(true);
+            el.hidden = false;
+            expect(el.hasAttribute('hidden')).toBe(false);
         });
 
         it('logue un avertissement si next-focus pointe vers un ID inexistant', async () => {
@@ -483,21 +528,21 @@ describe('ArAlert', () => {
         const closeAndCapture = async (html: string): Promise<CustomEvent> => {
             el = await fixture(html);
             const handler = vi.fn();
-            el.addEventListener('ar-alert-close', handler);
+            el.addEventListener('ar-alert-closed', handler);
             (requirePart(el, 'close-button') as HTMLButtonElement).click();
             await waitForUpdate(el);
             expect(handler).toHaveBeenCalledOnce();
             return handler.mock.calls[0][0] as CustomEvent;
         };
 
-        it("ar-alert-close porte { id } avec l'id posé par le consommateur", async () => {
+        it("ar-alert-closed porte { id } avec l'id posé par le consommateur", async () => {
             const event = await closeAndCapture(
                 '<ar-alert id="mon-alerte" next-focus="x"></ar-alert>',
             );
             expect(event.detail).toStrictEqual({ id: 'mon-alerte' });
         });
 
-        it("ar-alert-close porte { id: undefined } sans id (pas d'id généré)", async () => {
+        it("ar-alert-closed porte { id: undefined } sans id (pas d'id généré)", async () => {
             const event = await closeAndCapture('<ar-alert next-focus="x"></ar-alert>');
             expect(event.detail).toStrictEqual({ id: undefined });
         });

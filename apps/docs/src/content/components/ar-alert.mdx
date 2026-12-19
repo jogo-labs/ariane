@@ -4,11 +4,11 @@ title: Alert
 variants:
     - name: default
       label: Défaut
-      description: Alerte sans variant explicite (erreur par défaut), avec titre et corps.
+      description: Alerte sans variant explicite (info par défaut, annoncée poliment), avec titre et corps.
       html: |
           <ar-alert>
               <strong>Titre de l'alerte</strong><br>
-              Je suis une alerte par defaut (erreur).
+              Je suis une alerte par défaut (info).
           </ar-alert>
     - name: success
       label: Succès
@@ -20,7 +20,7 @@ variants:
           </ar-alert>
     - name: dismissible
       label: Dismissible
-      description: Rendu d'une alerte qui peut être fermée. L'ID fourni doit être un élément existant dans la page qui recevra le focus à la fermeture du composant.
+      description: Alerte qui peut être fermée. `next-focus` affiche le bouton de fermeture et désigne l'élément existant de la page qui recevra le focus. L'alerte est masquée, pas retirée du DOM.
       html: |
           <div>
               <button style="margin-bottom: 10px" type="button" id="idBoutonFocused">Test focus</button>
@@ -71,21 +71,28 @@ import WcagRef from '../../components/WcagRef.astro';
   `--ar-alert-bg`, `--ar-alert-border` et `--ar-alert-icon` (ex.
   `ar-alert[variant='promo'] { --ar-alert-bg: ...; }`) et fournir une icône via
   `slot="icon"`.
-- **`next-focus` obligatoire sur les alertes dismissibles.** Un bouton de fermeture sans
-  destination de focus laisse l'utilisateur clavier sans repère.
+- **`next-focus` active la fermeture.** Un bouton de fermeture sans destination de focus laisse
+  l'utilisateur clavier sans repère : sans `next-focus`, l'alerte n'a donc pas de bouton de
+  fermeture et reste affichée. Choisissez la destination (souvent le bouton qui a déclenché l'alerte).
 
 ## Utilisation
 
 ### Fermeture et cycle de vie
 
-À la fermeture, `ar-alert` **se retire du DOM** (`this.remove()`) une fois la transition terminée — l'alerte n'est pas simplement masquée, elle disparaît définitivement de la page. Toute référence conservée à l'élément pointe alors vers un noeud détaché ; il n'existe pas de méthode pour la réafficher.
-
-`ar-alert-close` (`detail` : `{ id }`, l'attribut `id` de l'alerte, `undefined` s'il n'en a pas) est émis à ce moment-là, après la fin de la transition et juste avant le retrait du DOM :
+L'attribut `next-focus` affiche le bouton de fermeture. Au clic, `ar-alert-close` est émis (`detail` : `{ id }`, l'attribut `id` de l'alerte, `undefined` s'il n'en a pas) ; il est annulable, et l'annuler garde l'alerte visible. Sinon l'alerte se masque avec sa transition de sortie : elle reçoit l'attribut `hidden` mais **reste dans le DOM**, puis `ar-alert-closed` est émis. C'est à l'application de retirer le nœud, ou de la réafficher en supprimant `hidden` :
 
 ```js
-document.querySelector('ar-alert').addEventListener('ar-alert-close', () => {
-    console.log('Alerte fermée et retirée du DOM');
+const alert = document.querySelector('ar-alert');
+
+// Interdire la fermeture tant qu'un enregistrement est en cours
+alert.addEventListener('ar-alert-close', (e) => {
+    if (saving) e.preventDefault();
 });
+
+// Retirer le nœud une fois l'alerte masquée
+alert.addEventListener('ar-alert-closed', () => alert.remove());
 ```
 
-Le bouton de fermeture n'est rendu que si `next-focus` est défini et non vide (`canBeHidden`) : sans `next-focus`, l'alerte n'a pas de bouton de fermeture et reste donc affichée en permanence — c'est voulu, pour éviter de fermer une alerte sans savoir où renvoyer le focus clavier.
+Dans un framework dont l'arbre virtuel garde la référence du nœud (React, Vue), ne retirez pas le nœud à la main : mettez à jour votre état, ce qui retire l'alerte du rendu. Sans cela, l'arbre virtuel et le DOM divergent.
+
+Le bouton de fermeture n'est rendu que si `next-focus` est défini et non vide : le bouton qui avait le focus disparaît avec l'alerte, et sans destination le focus serait perdu.

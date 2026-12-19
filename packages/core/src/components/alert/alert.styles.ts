@@ -12,6 +12,10 @@ export default css`
         border-color: var(--ar-alert-border);
     }
 
+    :host([hidden]) {
+        display: none;
+    }
+
     :host(:state(hiding)) {
         transition:
             opacity var(--ar-alert-hide-transition-duration),
