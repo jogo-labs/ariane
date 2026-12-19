@@ -142,8 +142,6 @@ export class ArDatepicker extends ArianeFormElement {
 
     private readonly _uid = Math.random().toString(36).slice(2, 9);
 
-    /** Valeur au premier rendu : celle que `form.reset()` restaure. */
-    private _defaultValue = '';
     private _edited = false;
     /** Texte saisi non vide qui n'est pas une date : `badInput`, comme un `<input type="date">`. */
     private _badInput = false;
@@ -173,8 +171,6 @@ export class ArDatepicker extends ArianeFormElement {
 
     private readonly localize = new LocalizeController(this);
 
-    /** Valeur ISO `yyyy-MM-dd` de la date sélectionnée. */
-    @property({ reflect: true, useDefault: true }) value = '';
     /** Format de saisie/affichage (tokens `dd`, `MM`, `yyyy`). Défaut : `dd/MM/yyyy`. */
     @property({ reflect: true, useDefault: true }) format = 'dd/MM/yyyy';
     /** Date minimale sélectionnable (ISO `yyyy-MM-dd`). */
@@ -223,14 +219,16 @@ export class ArDatepicker extends ArianeFormElement {
         return this._input;
     }
 
-    /** Retour à la valeur initiale : valeur, texte de saisie, sélection du calendrier, panneau. */
+    /**
+     * Retour à la valeur par défaut (déjà restaurée dans `value` par la base) : texte de saisie,
+     * sélection du calendrier, panneau.
+     */
     protected override formReset(): void {
-        // Avant le premier rendu, `_defaultValue` n'est pas encore capturé : la valeur courante EST
-        // la valeur initiale, et la restaurer à '' la perdrait.
+        // Avant le premier rendu, le calendrier et l'input interne n'existent pas encore.
         if (!this.hasUpdated) return;
         this._edited = false;
         this._badInput = false;
-        const date = this._defaultValue ? parse(this._defaultValue, 'yyyy-MM-dd').date : null;
+        const date = this.value ? parse(this.value, 'yyyy-MM-dd').date : null;
         this._calendar.selectedDate = date;
         if (date) {
             this._calendar.currentViewMonth = new Date(date.getFullYear(), date.getMonth(), 1);
@@ -240,7 +238,6 @@ export class ArDatepicker extends ArianeFormElement {
                 date.getDate(),
             );
         }
-        this.value = this._defaultValue;
         this._syncInputFromValue();
         this._syncFormValue();
         this.open = false;
@@ -249,13 +246,34 @@ export class ArDatepicker extends ArianeFormElement {
 
     override firstUpdated(): void {
         this._anchored.attach(this._trigger, this._panel, this._inputWrapper);
-        this._defaultValue = this.value;
         this._syncFormValue();
+        // Un <label for> placé après le champ n'est peut-être pas encore analysé au premier rendu.
+        requestAnimationFrame(() => {
+            if (!this.isConnected) return;
+            this.requestUpdate();
+            this._warnIfNoAccessibleName();
+        });
+    }
+
+    private _hasOwnLabel(): boolean {
+        return this.label.trim() !== '' || this._hasSlot.test('label');
+    }
+
+    private _warnedNoName = false;
+
+    private _warnIfNoAccessibleName(): void {
+        if (this._warnedNoName || this._hasOwnLabel() || this.externalLabelText) return;
+        this._warnedNoName = true;
+        warn(
+            'ar-datepicker',
+            'Aucun nom accessible : ajoutez la propriété "label", un enfant slot="label" ou un <label for> qui vise ce champ.',
+        );
     }
 
     // Avant le rendu : les options du calendrier doivent être à jour pour ce rendu-ci, sinon la
     // grille ouverte garde les anciens jours désactivés jusqu'à la prochaine ouverture.
     override willUpdate(changed: PropertyValues<this>): void {
+        super.willUpdate(changed);
         if (changed.has('min') || changed.has('max') || changed.has('isDateDisabled')) {
             const opts: CalendarControllerOptions = { min: this.min, max: this.max };
             if (this.isDateDisabled !== undefined) opts.isDateDisabled = this.isDateDisabled;
@@ -349,6 +367,10 @@ export class ArDatepicker extends ArianeFormElement {
         const closeLabel = this.localize.term('close');
         const closeAriaLabel = this.localize.term('closeCalendar');
         const hasSlotError = this._hasSlot.test('error');
+        // Sans label propre, le shadow DOM interdit de référencer le <label for> externe : son texte
+        // nomme l'input interne par aria-label.
+        const hasOwnLabel = this._hasOwnLabel();
+        const externalLabel = hasOwnLabel ? '' : this.externalLabelText;
         const ariaInvalid = hasSlotError || this._isUserInvalid();
         const formattedExample = this._formatExample();
         const formatLine = this.localize.term('expectedFormat', this.format, formattedExample);
@@ -382,7 +404,8 @@ export class ArDatepicker extends ArianeFormElement {
                         aria-invalid=${ariaInvalid ? 'true' : nothing}
                         autocomplete=${this.autocomplete || nothing}
                         placeholder=${this.placeholder || nothing}
-                        aria-labelledby="dp-label-${this._uid}"
+                        aria-labelledby=${hasOwnLabel ? `dp-label-${this._uid}` : nothing}
+                        aria-label=${externalLabel || nothing}
                         aria-describedby=${`dp-hint-${this._uid}${hasSlotError ? ` dp-error-${this._uid}` : ''}`}
                         @input=${this._handleInput}
                         @blur=${this._handleBlur}

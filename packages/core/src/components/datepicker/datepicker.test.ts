@@ -492,14 +492,26 @@ describe('ArDatepicker', () => {
         });
     });
 
-    describe('réflexion de value (#325)', () => {
-        it('n\'écrit pas value="" au premier rendu, mais reflète une valeur posée', async () => {
+    describe('value et defaultValue (#422)', () => {
+        it("l'attribut value est defaultValue : la propriété value le suit tant qu'elle n'est pas écrite", async () => {
             el = await fixture('<ar-datepicker></ar-datepicker>');
             await waitForUpdate(el);
             expect(el.hasAttribute('value')).toBe(false);
-            el.value = '2026-06-12';
+            el.setAttribute('value', '2026-06-12');
+            await waitForUpdate(el);
+            expect(el.defaultValue).toBe('2026-06-12');
+            expect(el.value).toBe('2026-06-12');
+        });
+
+        it("écrire value ne réécrit pas l'attribut et coupe le lien avec defaultValue", async () => {
+            el = await fixture('<ar-datepicker value="2026-06-12"></ar-datepicker>');
+            await waitForUpdate(el);
+            el.value = '2026-07-01';
             await waitForUpdate(el);
             expect(el.getAttribute('value')).toBe('2026-06-12');
+            el.setAttribute('value', '2026-08-01');
+            await waitForUpdate(el);
+            expect(el.value).toBe('2026-07-01');
         });
     });
 

@@ -6,6 +6,7 @@ import NarrativeSubheading from '../../components/NarrativeSubheading.astro';
 
 const tocEntries = [
     { id: 'principe',        label: 'Un champ comme un autre',   level: 1 as const },
+    { id: 'label-focus',      label: 'Label et focus',            level: 2 as const },
     { id: 'validation',      label: 'Validation',                level: 1 as const },
     { id: 'obligatoire',     label: 'Champs obligatoires',       level: 2 as const },
     { id: 'api-validation',  label: 'Interroger la validité',    level: 2 as const },
@@ -71,10 +72,26 @@ ar-datepicker:state(has-error)::part(input) {
   border-color: var(--couleur-erreur);
 }`;
 
+const codeLabel = `<!-- Le label externe nomme le champ, et un clic dessus le focalise -->
+<label for="naissance">Date de naissance</label>
+<ar-datepicker id="naissance" name="naissance"></ar-datepicker>
+
+<script>
+  // Comme un <input> : focus() place le focus sur le contrôle interne
+  document.getElementById('naissance').focus();
+</script>`;
+
 const codeReset = `<form>
+  <!-- L'attribut value est la valeur par défaut -->
   <ar-datepicker name="naissance" value="2026-06-12" label="Date de naissance"></ar-datepicker>
   <button type="reset">Réinitialiser</button>
-</form>`;
+</form>
+
+<script>
+  const champ = document.querySelector('ar-datepicker');
+  champ.value = '2026-07-01';   // valeur courante : l'attribut ne change pas
+  champ.defaultValue;           // "2026-06-12", ce que restaure form.reset()
+</script>`;
 ---
 
 <Layout title="Contrôles de formulaire" currentPath="/getting-started/controles-de-formulaire" showToc={true}>
@@ -90,6 +107,11 @@ const codeReset = `<form>
             <pre><code class="language-html" set:text={codeForm} /></pre>
             <p class="hint">Sans attribut <code>name</code>, la valeur n'est pas soumise. Un champ <code>disabled</code> n'est ni soumis ni validé, y compris lorsqu'il est désactivé par un <code>&lt;fieldset disabled&gt;</code> parent :</p>
             <pre><code class="language-html" set:text={codeFieldset} /></pre>
+
+            <NarrativeSubheading id="label-focus">Label et focus</NarrativeSubheading>
+            <p>Le focus est délégué au contrôle interne : <code>focus()</code> et un clic sur un <code>&lt;label for&gt;</code> externe focalisent le champ, comme pour un <code>&lt;input&gt;</code>, ce qui permet de placer le focus sur le premier champ en erreur après un refus de soumission.</p>
+            <p>Un champ prend son nom accessible de sa propriété <code>label</code>, de son slot <code>label</code> ou, à défaut, du texte d'un <code>&lt;label for&gt;</code> externe. Le shadow DOM interdit de référencer ce label depuis l'intérieur du composant : son texte est copié dans le nom accessible du contrôle interne au rendu, et une modification ultérieure du texte du label n'est pas suivie. Sans aucun de ces trois, un avertissement est émis en développement.</p>
+            <pre><code class="language-html" set:text={codeLabel} /></pre>
 
             <NarrativeHeading id="validation">Validation</NarrativeHeading>
             <p>Un formulaire contenant un champ invalide n'est pas soumis : le navigateur place le focus sur le premier champ en erreur et affiche son message. Ce texte vient des traductions du composant et suit son attribut <code>lang</code> : le navigateur ne localise pas le message d'un champ personnalisé, contrairement à un champ natif. Pour une langue non fournie, ou pour reformuler un message, voir <a href="/getting-started/traductions#traductions">Créer votre propre traduction</a> (les termes <code>validation…</code>). Les contraintes viennent des attributs du champ (<code>required</code>, <code>min</code> et <code>max</code> pour une date…), documentés dans la page de chaque composant.</p>
@@ -134,7 +156,9 @@ const codeReset = `<form>
             <p>Le choix dépend de la manière de valider. Avec la validation du navigateur, ciblez <code>:state(user-invalid)</code>. Si vous désactivez cette validation (<code>novalidate</code>) pour afficher vos propres messages dans le slot <code>error</code>, ciblez <code>:state(has-error)</code>. Dans les deux cas, l'input porte <code>aria-invalid</code>, comme le fait un champ natif invalide après interaction.</p>
 
             <NarrativeHeading id="reinitialisation">Réinitialisation</NarrativeHeading>
-            <p><code>form.reset()</code> et un bouton <code>type="reset"</code> ramènent le champ à sa valeur initiale, celle du premier rendu. Aucun événement de valeur n'est émis, et les états <code>user-invalid</code> et <code>user-valid</code> sont retirés.</p>
+            <p><code>form.reset()</code> et un bouton <code>type="reset"</code> ramènent le champ à sa valeur par défaut. Aucun événement de valeur n'est émis, et les états <code>user-invalid</code> et <code>user-valid</code> sont retirés.</p>
+            <p>Comme pour un <code>&lt;input&gt;</code>, l'attribut <code>value</code> est la valeur par défaut (<code>defaultValue</code>) et la propriété <code>value</code> la valeur courante. Tant que <code>value</code> n'a pas été écrite, par l'application ou par l'utilisateur, elle suit l'attribut, y compris s'il est posé après le montage. L'écrire ne modifie pas l'attribut, et une valeur posée uniquement par la propriété n'est pas restaurée par <code>form.reset()</code> : le champ se vide.</p>
+            <p class="hint">Dans un framework qui pose les valeurs comme des propriétés, liez la valeur initiale à <code>defaultValue</code>, comme pour un <code>&lt;input&gt;</code> (<code>defaultValue</code> en React).</p>
             <pre><code class="language-html" set:text={codeReset} /></pre>
         </div>
     </div>
