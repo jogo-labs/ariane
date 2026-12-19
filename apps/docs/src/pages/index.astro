@@ -945,17 +945,17 @@ const codeDatepicker = `<ar-datepicker
                 color 0.35s var(--doc-ease);
         }
 
-        &:not([selected]):hover::part(tab) {
+        &:not(:state(selected)):hover::part(tab) {
             border: 1px solid var(--doc-on-dark-line);
         }
 
-        &[selected]::part(tab--selected) {
+        &:state(selected)::part(tab--selected) {
             background: var(--doc-paper);
             color: var(--doc-ink);
         }
 
         /* Pastille sélectionnée : aplat ambre, l'anneau de focus doit y repasser en encre. */
-        &[selected] {
+        &:state(selected) {
             --ar-tab-focus-ring-color: var(--doc-ink);
         }
     }

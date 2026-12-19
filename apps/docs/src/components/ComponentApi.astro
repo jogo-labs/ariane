@@ -439,7 +439,7 @@ const codeImportNpm = `import '@ariane-ui/core/dist/components/${slug}/index.js'
         display: block;
         --ar-tab-padding-x: .9rem;
 
-        ar-tab:not([selected]):hover .api-tab-count {
+        ar-tab:not(:state(selected)):hover .api-tab-count {
             color: var(--doc-text);
         }
     }
