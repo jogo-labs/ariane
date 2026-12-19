@@ -5,6 +5,7 @@ import { announceA11y, clearA11yRegion } from '../../a11y/announce-a11y.js';
 import styles from './charcounter.styles.js';
 import { LocalizeController } from '../../controllers/localize.controller.js';
 import { ArianeElement } from '../../base/ariane-element.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 
 export type CharcounterState = 'normal' | 'warning' | 'error';
 
@@ -120,8 +121,8 @@ export class ArCharcounter extends ArianeElement {
      * Texte affiché après le chiffre. Accepte "singulier|pluriel". Traduit automatiquement selon
      * `lang` si non personnalisé.
      */
-    @property({ reflect: true, useDefault: true })
-    label: string | undefined = undefined;
+    @property({ attribute: 'unit-label', reflect: true, useDefault: true })
+    unitLabel: string | undefined = undefined;
 
     private _count = 0;
     private _state: CharcounterState = 'normal';
@@ -204,9 +205,8 @@ export class ArCharcounter extends ArianeElement {
 
     private _resolveField(): (HTMLInputElement | HTMLTextAreaElement) | null {
         if (!this.htmlFor) return null;
-        const root = this.getRootNode() as Document | ShadowRoot;
-        if (typeof root.getElementById !== 'function') return null;
-        return root.getElementById(this.htmlFor) as HTMLInputElement | HTMLTextAreaElement | null;
+        return getElementByIdInRoot(this, this.htmlFor) as
+            HTMLInputElement | HTMLTextAreaElement | null;
     }
 
     private _attachField(): void {
@@ -358,7 +358,7 @@ export class ArCharcounter extends ArianeElement {
     private _announceTransition(state: CharcounterState, remaining: number): void {
         if (state === 'warning') {
             clearA11yRegion('assertive');
-            const label = this.label?.trim() || this.localize.term('remainingLabel');
+            const label = this.unitLabel?.trim() || this.localize.term('remainingLabel');
             announceA11y(`${remaining} ${pluralize(remaining, label)}`, 'polite');
         } else if (state === 'error') {
             const excess = Math.abs(remaining);
@@ -390,7 +390,7 @@ export class ArCharcounter extends ArianeElement {
         const remaining = this.max - this._count;
         const label = pluralize(
             remaining,
-            this.label?.trim() || this.localize.term('remainingLabel'),
+            this.unitLabel?.trim() || this.localize.term('remainingLabel'),
         );
         return html`
             <span part="charcounter">

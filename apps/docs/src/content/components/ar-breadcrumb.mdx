@@ -61,7 +61,7 @@ import WcagRef from '../../components/WcagRef.astro';
 
 ## Comportement responsive
 
-En dessous de **768px**, le composant bascule automatiquement vers un affichage condensé :
+En dessous de **768px** de largeur de viewport, le composant bascule automatiquement vers un affichage condensé. L'attribut `desktop-from` (en px, comme sur `ar-stepper`) règle ce seuil :
 
 - Les liens intermédiaires sont masqués derrière un **dropdown**.
 - Seul le **premier lien** reste visible, rendu sous forme de bouton "Retour".
@@ -69,11 +69,13 @@ En dessous de **768px**, le composant bascule automatiquement vers un affichage 
 
 Pour observer ce rendu, utiliser les DevTools du navigateur en mode responsive.
 
+Le seuil suit la largeur du viewport, pas celle du conteneur, et il n'y a pas d'ellipse sur desktop : un fil très long passe à la ligne.
+
 ## Utilisation
 
 ### Écouter l'ouverture/fermeture du dropdown mobile
 
-En dessous de 768px, `ar-breadcrumb` émet `ar-breadcrumb-show`/`ar-breadcrumb-shown` (annulable puis confirmé) et `ar-breadcrumb-hide`/`ar-breadcrumb-hidden` à chaque changement d'état du dropdown condensé, avec `detail: { id }` :
+En dessous du seuil `desktop-from`, `ar-breadcrumb` émet `ar-breadcrumb-show`/`ar-breadcrumb-shown` (avant puis après, tous deux informatifs : aucun n'est annulable) et `ar-breadcrumb-hide`/`ar-breadcrumb-hidden` à chaque changement d'état du dropdown condensé, avec `detail: { id }` :
 
 ```js
 const breadcrumb = document.querySelector('ar-breadcrumb');

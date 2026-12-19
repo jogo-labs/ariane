@@ -18,6 +18,7 @@ import { warn } from '../../utils/warn.js';
 import { LocalizeController } from '../../controllers/localize.controller.js';
 import { ArianeElement } from '../../base/ariane-element.js';
 import { emitEvent, type ArEventDetail } from '../../utils/emit-event.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 
 /** Détail de l'événement émis lors d'une demande ou d'une confirmation de changement d'étape */
 export interface ArStepperStepChangeDetail extends ArEventDetail {
@@ -491,7 +492,7 @@ export class ArStepper extends ArianeElement {
 
     private _teleportToTarget(): void {
         if (!this.desktopTarget) return;
-        const target = document.getElementById(this.desktopTarget);
+        const target = getElementByIdInRoot(this, this.desktopTarget);
         if (!target) {
             warn('ar-stepper', `desktop-target "${this.desktopTarget}" introuvable.`);
             return;

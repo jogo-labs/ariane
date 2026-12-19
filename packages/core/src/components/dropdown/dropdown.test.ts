@@ -106,83 +106,36 @@ describe('ArDropdown', () => {
             expect(handler).toHaveBeenCalledOnce();
         });
 
-        it('annule ouverture si ar-dropdown-show est preventDefault()', async () => {
-            el.addEventListener('ar-dropdown-show', (e) => e.preventDefault());
+        it('ar-dropdown-show et -hide sont informatifs : non annulables, sans effet sur open', async () => {
+            const cancelable: boolean[] = [];
+            el.addEventListener('ar-dropdown-show', (e) => {
+                cancelable.push(e.cancelable);
+                e.preventDefault();
+            });
+            el.addEventListener('ar-dropdown-hide', (e) => {
+                cancelable.push(e.cancelable);
+                e.preventDefault();
+            });
             el.open = true;
             await waitForUpdate(el);
-            expect(el.open).toBe(false);
-        });
-
-        it('annule fermeture si ar-dropdown-hide est preventDefault()', async () => {
-            el.open = true;
-            await waitForUpdate(el);
-            el.addEventListener('ar-dropdown-hide', (e) => e.preventDefault());
-            el.open = false;
             await waitForUpdate(el);
             expect(el.open).toBe(true);
-        });
-
-        it("n'émet pas ar-dropdown-hide/-hidden quand ar-dropdown-show est annulé", async () => {
-            el.addEventListener('ar-dropdown-show', (e) => e.preventDefault());
-            const hideHandler = vi.fn();
-            const hiddenHandler = vi.fn();
-            el.addEventListener('ar-dropdown-hide', hideHandler);
-            el.addEventListener('ar-dropdown-hidden', hiddenHandler);
-
-            el.open = true;
-            await waitForUpdate(el);
-            await waitForUpdate(el);
-
-            expect(hideHandler).not.toHaveBeenCalled();
-            expect(hiddenHandler).not.toHaveBeenCalled();
-        });
-
-        it('émet ar-dropdown-show-prevented (non cancelable) quand ar-dropdown-show est annulé', async () => {
-            el.addEventListener('ar-dropdown-show', (e) => e.preventDefault());
-            let event: CustomEvent | undefined;
-            el.addEventListener('ar-dropdown-show-prevented', (e) => {
-                event = e as CustomEvent;
-            });
-            el.open = true;
-            await waitForUpdate(el);
-            await waitForUpdate(el);
-            expect(event).toBeDefined();
-            expect(event?.cancelable).toBe(false);
-            expect(event?.detail).toEqual({ id: undefined });
-        });
-
-        it('émet ar-dropdown-hide-prevented (non cancelable) quand ar-dropdown-hide est annulé', async () => {
-            el.open = true;
-            await waitForUpdate(el);
-            el.addEventListener('ar-dropdown-hide', (e) => e.preventDefault());
-            let event: CustomEvent | undefined;
-            el.addEventListener('ar-dropdown-hide-prevented', (e) => {
-                event = e as CustomEvent;
-            });
             el.open = false;
             await waitForUpdate(el);
             await waitForUpdate(el);
-            expect(event).toBeDefined();
-            expect(event?.cancelable).toBe(false);
-            expect(event?.detail).toEqual({ id: undefined });
+            expect(el.open).toBe(false);
+            expect(cancelable).toEqual([false, false]);
         });
 
-        it("n'émet pas ar-dropdown-show/-shown quand ar-dropdown-hide est annulé", async () => {
+        it("n'émet plus ar-dropdown-show-prevented ni -hide-prevented", async () => {
+            const handler = vi.fn();
+            el.addEventListener('ar-dropdown-show-prevented', handler);
+            el.addEventListener('ar-dropdown-hide-prevented', handler);
+            el.addEventListener('ar-dropdown-show', (e) => e.preventDefault());
             el.open = true;
             await waitForUpdate(el);
-
-            el.addEventListener('ar-dropdown-hide', (e) => e.preventDefault());
-            const showHandler = vi.fn();
-            const shownHandler = vi.fn();
-            el.addEventListener('ar-dropdown-show', showHandler);
-            el.addEventListener('ar-dropdown-shown', shownHandler);
-
-            el.open = false;
             await waitForUpdate(el);
-            await waitForUpdate(el);
-
-            expect(showHandler).not.toHaveBeenCalled();
-            expect(shownHandler).not.toHaveBeenCalled();
+            expect(handler).not.toHaveBeenCalled();
         });
 
         it("n'émet ar-dropdown-show qu'une fois quand open est déjà vrai au premier rendu", async () => {

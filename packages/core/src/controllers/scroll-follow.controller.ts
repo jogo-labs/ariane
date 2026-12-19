@@ -1,4 +1,5 @@
 import { type ReactiveController, type ReactiveControllerHost } from 'lit';
+import { getElementByIdInRoot } from '../utils/get-element-by-id.js';
 
 export type ScrollTargetResolver = () => string[];
 
@@ -68,7 +69,7 @@ export class ScrollFollowController implements ReactiveController {
         );
 
         ids.forEach((id) => {
-            const el = document.getElementById(id);
+            const el = getElementByIdInRoot(this.host, id);
 
             if (el) {
                 this.observer?.observe(el);

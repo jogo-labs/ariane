@@ -205,13 +205,13 @@ describe('composants déplacés dans le DOM', () => {
     describe('ar-breadcrumb (mobile)', () => {
         it('un clic sur le bouton ouvre le panneau après le déplacement', async () => {
             const el = await fixture<ArBreadcrumb>(html`
-                <ar-breadcrumb style="width:400px">
+                <ar-breadcrumb style="width:400px" desktop-from="99999">
                     <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
                     <ar-breadcrumb-item label="Catégorie" href="/cat"></ar-breadcrumb-item>
                     <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
                 </ar-breadcrumb>
             `);
-            (el as ArBreadcrumb & { isMobile: boolean }).isMobile = true;
+            // desktop-from au-delà de tout viewport : le fil est condensé, sans forcer l'état interne.
             await el.updateComplete;
             relocate(el);
             await el.updateComplete;

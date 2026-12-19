@@ -102,6 +102,26 @@ describe('ArProgressbar', () => {
             expect((requirePart(el, 'bar') as HTMLElement).style.width).toBe('100%');
         });
 
+        it('une valeur non numérique vaut 0 : ni « NaN% » ni aria-valuenow="NaN"', async () => {
+            const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            el = await fixture('<ar-progressbar percent="abc"></ar-progressbar>');
+            expect(requirePart(el, 'percent').textContent).toBe('0%');
+            expect(requirePart(el, 'bar').getAttribute('aria-valuenow')).toBe('0');
+            expect(spy).toHaveBeenCalled();
+            spy.mockRestore();
+        });
+
+        it('le nom accessible est le texte du label, sans le pourcentage (pas de lecture en double)', async () => {
+            el = await fixture(
+                '<ar-progressbar percent="40">Chargement du fichier</ar-progressbar>',
+            );
+            const bar = requirePart(el, 'bar');
+            const labelledby = bar.getAttribute('aria-labelledby')!;
+            const target = el.shadowRoot!.getElementById(labelledby)!;
+            expect(target.getAttribute('part')).toBe('label-text');
+            expect(target.contains(requirePart(el, 'percent'))).toBe(false);
+        });
+
         it('clamp à 0 si percent < 0', async () => {
             el = await fixture('<ar-progressbar percent="-20"></ar-progressbar>');
             expect(requirePart(el, 'percent').textContent).toBe('0%');

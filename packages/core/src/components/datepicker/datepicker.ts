@@ -128,9 +128,9 @@ export interface ArDatepickerInputDetail extends ArEventDetail {
  * @event {CustomEvent<{ id: string | undefined, value: string | null, valueAsDate: Date | null, valid: boolean }>} ar-datepicker-input-complete - Saisie complète au format attendu. `detail.valid` indique s'il s'agit d'une date plausible (pas le 32/01/2026).
  * @event {Event} input  - Natif, sur l'hôte, une fois `value` mise à jour par l'utilisateur (sélection calendrier ou validation de la saisie).
  * @event {Event} change - Natif, juste après `input`.
- * @event {CustomEvent<{ id: string | undefined }>} ar-datepicker-show           - Avant ouverture du popover. @cancelable
+ * @event {CustomEvent<{ id: string | undefined }>} ar-datepicker-show           - Avant ouverture du popover (informatif, non annulable).
  * @event {CustomEvent<{ id: string | undefined }>} ar-datepicker-shown          - Après ouverture.
- * @event {CustomEvent<{ id: string | undefined }>} ar-datepicker-hide           - Avant fermeture. @cancelable
+ * @event {CustomEvent<{ id: string | undefined }>} ar-datepicker-hide           - Avant fermeture (informatif, non annulable).
  * @event {CustomEvent<{ id: string | undefined }>} ar-datepicker-hidden         - Après fermeture.
  * @event {CustomEvent<{ id: string | undefined, year: number, month: number }>} ar-datepicker-view-change - Le mois affiché change (navigation) ou le calendrier s'ouvre ; `month` va de 1 à 12.
  *
@@ -203,8 +203,6 @@ export class ArDatepicker extends ArianeFormElement {
      */
     @property({ reflect: true, type: Boolean }) pending = false;
 
-    /** Ignore le prochain `updated()` open/close quand un event annulé re-set `open`. */
-    private _skipNextOpenChange = false;
     /** Élément à focus une fois la fermeture confirmée (non annulée par ar-datepicker-hide). */
     private _focusTargetAfterHide: HTMLElement | null = null;
     /** Dernier mois annoncé par `ar-datepicker-view-change` (année × 12 + mois), pendant l'ouverture. */
@@ -287,22 +285,18 @@ export class ArDatepicker extends ArianeFormElement {
 
         // `open` initial à false : pas de transition, donc ni hide ni hidden au montage.
         if (changed.has('open') && (this.open || changed.get('open') !== undefined)) {
-            if (this._skipNextOpenChange) {
-                this._skipNextOpenChange = false;
-            } else {
-                // Différé après la fin du cycle courant : _show()/_hide() déclenchent
-                // AnchoredController.show()/hide(), qui appelle host.requestUpdate() — un appel
-                // synchrone ici déclencherait l'avertissement dev Lit "change-in-update".
-                void this.updateComplete.then(() => {
-                    if (this.open) {
-                        void this._show().catch((e: unknown) => {
-                            warn('ar-datepicker', String(e));
-                        });
-                    } else {
-                        this._hide();
-                    }
-                });
-            }
+            // Différé après la fin du cycle courant : _show()/_hide() déclenchent
+            // AnchoredController.show()/hide(), qui appelle host.requestUpdate() — un appel
+            // synchrone ici déclencherait l'avertissement dev Lit "change-in-update".
+            void this.updateComplete.then(() => {
+                if (this.open) {
+                    void this._show().catch((e: unknown) => {
+                        warn('ar-datepicker', String(e));
+                    });
+                } else {
+                    this._hide();
+                }
+            });
         }
 
         if (changed.has('pending')) {
@@ -772,13 +766,7 @@ export class ArDatepicker extends ArianeFormElement {
     private async _show(): Promise<void> {
         if (this.effectiveDisabled || this.readOnly) return;
 
-        const allowed = !emitEvent(this, 'ar-datepicker-show', { cancelable: true })
-            .defaultPrevented;
-        if (!allowed) {
-            this._skipNextOpenChange = true;
-            this.open = false;
-            return;
-        }
+        emitEvent(this, 'ar-datepicker-show');
 
         if (this.value) {
             const result = parse(this.value, 'yyyy-MM-dd');
@@ -816,14 +804,7 @@ export class ArDatepicker extends ArianeFormElement {
     }
 
     private _hide(): void {
-        const allowed = !emitEvent(this, 'ar-datepicker-hide', { cancelable: true })
-            .defaultPrevented;
-        if (!allowed) {
-            this._skipNextOpenChange = true;
-            this.open = true;
-            this._focusTargetAfterHide = null;
-            return;
-        }
+        emitEvent(this, 'ar-datepicker-hide');
 
         this._anchored.hide();
         this._focusTargetAfterHide?.focus();

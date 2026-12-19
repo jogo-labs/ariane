@@ -8,6 +8,11 @@ export interface ToggleControllerOptions {
     onShow: () => void;
     /** Logique de fermeture propre au composant, appelée si le hide n'est pas annulé. */
     onHide: () => void;
+    /**
+     * Si faux, `show` et `hide` sont informatifs : non annulables, sans `-prevented`. À réserver
+     * aux composants où bloquer l'ouverture ou la fermeture n'a pas de cas d'usage. Défaut : true.
+     */
+    cancelable?: boolean;
     /** Gate arbitraire évalué avant de programmer une transition. Défaut : toujours vrai. */
     shouldToggle?: () => boolean;
     /**
@@ -21,9 +26,9 @@ export interface ToggleControllerOptions {
 type ToggleHost = ReactiveControllerHost & HTMLElement & { open: boolean };
 
 /**
- * Mutualise le pattern events annulables `show`/`hide` (+ `show-prevented`/`hide-prevented`
- * sur annulation, `shown`/`hidden` à la charge du composant) utilisé par ar-dropdown,
- * ar-breadcrumb et ar-collapse.
+ * Mutualise le pattern events `show`/`hide` (annulables par défaut, avec `show-prevented`/
+ * `hide-prevented` sur annulation ; `shown`/`hidden` à la charge du composant) utilisé par
+ * ar-dropdown, ar-breadcrumb et ar-collapse. `cancelable: false` les rend informatifs.
  *
  * Détecte les changements de `open` indépendamment du `updated()` du composant (comparaison
  * interne à chaque `hostUpdated()`), diffère l'action via `updateComplete.then()` pour éviter
@@ -71,8 +76,9 @@ export class ToggleController implements ReactiveController {
             return;
         }
         const prefix = this._opts.eventPrefix;
-        const ev = emitEvent(this._host, `${prefix}-show`, { cancelable: true });
-        if (ev.defaultPrevented) {
+        const cancelable = this._opts.cancelable !== false;
+        const ev = emitEvent(this._host, `${prefix}-show`, { cancelable });
+        if (cancelable && ev.defaultPrevented) {
             this._suppressNext = true;
             this._host.open = false;
             emitEvent(this._host, `${prefix}-show-prevented`);
@@ -87,8 +93,9 @@ export class ToggleController implements ReactiveController {
             return;
         }
         const prefix = this._opts.eventPrefix;
-        const ev = emitEvent(this._host, `${prefix}-hide`, { cancelable: true });
-        if (ev.defaultPrevented) {
+        const cancelable = this._opts.cancelable !== false;
+        const ev = emitEvent(this._host, `${prefix}-hide`, { cancelable });
+        if (cancelable && ev.defaultPrevented) {
             this._suppressNext = true;
             this._host.open = true;
             emitEvent(this._host, `${prefix}-hide-prevented`);

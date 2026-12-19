@@ -5,6 +5,7 @@ import { TooltipController } from '../../controllers/tooltip.controller.js';
 import { warn } from '../../utils/warn.js';
 import { emitEvent } from '../../utils/emit-event.js';
 import styles from './tooltip.styles.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 
 export type ArTooltipPlacement =
     | 'top'
@@ -156,9 +157,7 @@ export class ArTooltip extends ArianeElement {
 
     private _attachTrigger(): void {
         if (!this.triggerId) return;
-        const root = this.getRootNode();
-
-        const trigger = (root as typeof document).getElementById(this.triggerId);
+        const trigger = getElementByIdInRoot(this, this.triggerId);
         if (!trigger) {
             warn('ar-tooltip', `Aucun élément trouvé avec l'id "${this.triggerId}".`);
             return;

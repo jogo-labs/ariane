@@ -132,7 +132,7 @@ pagination.addEventListener('ar-pagination-page-changed', (event) => {
 
 Un événement annulable est marqué `@cancelable` dans sa description du Custom Elements Manifest et dans la colonne « Annulable » de la référence du composant : il est émis avec `cancelable: true`, et `event.preventDefault()` bloque l'action. Les événements non marqués ne s'annulent pas.
 
-Motif cycle de vie « disclosure », partagé par `ar-collapse`, `ar-dialog`, `ar-dropdown` et `ar-breadcrumb` (les événements de `ar-collapse` ci-dessous) :
+Motif cycle de vie « disclosure » annulable, partagé par `ar-collapse` et `ar-dialog` (les événements de `ar-collapse` ci-dessous). `ar-dropdown`, `ar-breadcrumb` et `ar-datepicker` émettent `-show`/`-shown` et `-hide`/`-hidden` à titre informatif : ils ne sont pas annulables et n'ont pas d'événement `-prevented`. Dans `ar-dropdown`, seul `ar-dropdown-select` est annulable (garder le menu ouvert) :
 
 | Événement                    | Moment                                   | Annulable |
 | ---------------------------- | ---------------------------------------- | --------- |
@@ -159,7 +159,7 @@ collapse.addEventListener('ar-collapse-show-prevented', () => {
 
 - Ces événements remontent (`bubbles`) et traversent le shadow DOM (`composed`) ; leur `detail` est `{ id }` (l'`id` de l'hôte, ou `undefined`).
 - Autre motif : `-change` annulable puis `-changed` après effet. `ar-pagination-page-change` (annulable : `current` ne change pas) précède `ar-pagination-page-changed` (non annulable, émis quand `current` a réellement changé). `ar-stepper-step-change` est annulable et bloque la navigation. `detail` de ces événements : `{ id, from, to }`.
-- Vérifier dans `components/<tag>.md` si un événement donné existe et s'il est annulable : tous les composants n'ont pas le motif complet (`ar-datepicker-show` et `-hide` sont annulables, sans événement `-prevented` listé ni pour `-show` ni pour `-hide`).
+- Vérifier dans `components/<tag>.md` si un événement donné existe et s'il est annulable : tous les composants n'ont pas le motif complet (`ar-datepicker`, `ar-dropdown` et `ar-breadcrumb` n'ont ni annulation ni `-prevented` pour `-show` et `-hide`).
 
 ### Attente d'une réponse (`pending`)
 
