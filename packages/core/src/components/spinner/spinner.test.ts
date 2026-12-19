@@ -52,10 +52,6 @@ describe('ArSpinner', () => {
         it('doneLabel vaut undefined par défaut (traduit dynamiquement)', () => {
             expect(el.doneLabel).toBeUndefined();
         });
-
-        it('size est undefined par défaut', () => {
-            expect(el.size).toBeUndefined();
-        });
     });
 
     // ── État chargement (done=false) ──────────────────────────────────────────
@@ -69,8 +65,8 @@ describe('ArSpinner', () => {
             expect(requirePart(el, 'spinner').hasAttribute('hidden')).toBe(false);
         });
 
-        it('le div status a role="alert"', () => {
-            expect(requirePart(el, 'status').getAttribute('role')).toBe('alert');
+        it('le div status a role="status" (annonce polie)', () => {
+            expect(requirePart(el, 'status').getAttribute('role')).toBe('status');
         });
 
         // happy-dom ne sérialise pas les Text nodes dynamiques de Lit en textContent.

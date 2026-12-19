@@ -13,13 +13,13 @@ import { LocalizeController } from '../../controllers/localize.controller.js';
  * @localized
  *
  * Le spinner SVG est masqué (`hidden`) quand `done` est `true`.
- * Un `<div role="alert">` annonce aux lecteurs d'écran le changement d'état,
+ * Un `<div role="status">` (annonce polie) annonce aux lecteurs d'écran le changement d'état,
  * que ce soit l'état de chargement ou de fin.
  *
  * @csspart spinner   - L'élément `<svg>` du spinner (visible quand `done` est false).
- * @csspart status    - Le `<div role="alert">` lu par les lecteurs d'écran.
+ * @csspart status    - Le `<div role="status">` lu par les lecteurs d'écran.
  *
- * @cssprop --ar-spinner-stroke-color - Couleur du trait SVG. Hérite de `currentColor` par défaut.
+ * @cssprop --ar-spinner-stroke-color - Couleur du trait SVG. Sans valeur (aucun thème chargé), le trait n'est pas dessiné et le spinner est invisible.
  *
  * @tagname ar-spinner
  */
@@ -48,9 +48,6 @@ export class ArSpinner extends ArianeElement {
      */
     @property({ reflect: true, useDefault: true, type: String, attribute: 'done-label' })
     doneLabel: string | undefined = undefined;
-
-    @property({ reflect: true, type: String, useDefault: true })
-    size: 'xs' | 'sm' | 'lg' | undefined = undefined;
 
     override updated(changed: Map<string, unknown>): void {
         if (
@@ -91,7 +88,7 @@ export class ArSpinner extends ArianeElement {
                     stroke-miterlimit="10"
                 ></circle>`}
             </svg>
-            <div part="status" role="alert" class="sr-only">
+            <div part="status" role="status" class="sr-only">
                 <p>${label}</p>
             </div>`;
     }
