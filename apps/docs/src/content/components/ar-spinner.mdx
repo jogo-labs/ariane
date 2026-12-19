@@ -3,33 +3,30 @@ tagName: ar-spinner
 title: Spinner
 variants:
     - name: default
-      label: Par défaut (moyen)
-      description: Spinner sans attribut size (taille md par défaut).
+      label: Par défaut
+      description: Spinner à sa taille par défaut, qui hérite de la couleur du texte.
       html: |
           <ar-spinner></ar-spinner>
-    - name: xs
-      label: Très petit
-      description: Spinner avec size="xs".
+    - name: sizes
+      label: Taille et couleur
+      description: Le composant n'a pas d'attribut de taille. Ciblez `::part(spinner)` pour la largeur et la hauteur, et `--ar-spinner-stroke-color` pour la couleur.
       html: |
-          <ar-spinner size="xs"></ar-spinner>
-    - name: sm
-      label: Petit
-      description: Spinner avec size="sm".
-      html: |
-          <ar-spinner size="sm"></ar-spinner>
-    - name: lg
-      label: Grand
-      description: Spinner avec size="lg".
-      html: |
-          <ar-spinner size="lg"></ar-spinner>
-    - name: all
-      label: Toutes les tailles
-      description: Les 4 tailles disponibles affichées côte à côte (xs, sm, md, lg).
-      html: |
-          <ar-spinner size="xs"></ar-spinner>
-          <ar-spinner size="sm"></ar-spinner>
+          <ar-spinner class="demo-spinner-sm"></ar-spinner>
           <ar-spinner></ar-spinner>
-          <ar-spinner size="lg"></ar-spinner>
+          <ar-spinner class="demo-spinner-lg"></ar-spinner>
+          <style>
+              .demo-spinner-sm::part(spinner) {
+                  width: 1.5rem;
+                  height: 1.5rem;
+              }
+              .demo-spinner-lg::part(spinner) {
+                  width: 5rem;
+                  height: 5rem;
+              }
+              .demo-spinner-lg {
+                  --ar-spinner-stroke-color: rebeccapurple;
+              }
+          </style>
 ---
 
 import WcagRef from '../../components/WcagRef.astro';
@@ -38,8 +35,8 @@ import WcagRef from '../../components/WcagRef.astro';
 
 ### Pris en charge automatiquement
 
-- L'animation SVG est masquée aux lecteurs d'écran (`aria-hidden`). Un `<div role="alert">`
-  invisible annonce les changements d'état — le passage "en cours → terminé" est vocalisé
+- L'animation SVG est masquée aux lecteurs d'écran (`aria-hidden`). Un `<div role="status">`
+  invisible annonce poliment les changements d'état — le passage "en cours → terminé" est vocalisé
   sans intervention supplémentaire — conforme
     <WcagRef
         criterion="4.1.3"
@@ -54,5 +51,5 @@ import WcagRef from '../../components/WcagRef.astro';
   génériques — préférez des labels qui décrivent l'opération en cours ("Envoi du formulaire…",
   "Fichier chargé.") pour que l'annonce soit utile et non redondante.
 - **Ne pas afficher plusieurs spinners simultanément sans les différencier.** Chaque
-  `role="alert"` visible déclenche une annonce — des labels identiques sur plusieurs spinners
+  `role="status"` déclenche une annonce polie — des labels identiques sur plusieurs spinners
   actifs simultanément créent une confusion pour les utilisateurs de lecteurs d'écran.

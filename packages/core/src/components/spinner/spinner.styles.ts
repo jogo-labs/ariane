@@ -42,33 +42,4 @@ export default css`
             stroke-dashoffset: -35px;
         }
     }
-
-    :host([size='lg']) {
-        .spinner {
-            width: 5rem;
-            height: 5rem;
-        }
-
-        .spinner-path {
-            stroke-width: 2;
-        }
-    }
-
-    :host([size='sm']) {
-        .spinner {
-            width: 2rem;
-            height: 2rem;
-        }
-    }
-
-    :host([size='xs']) {
-        .spinner {
-            width: 1rem;
-            height: 1rem;
-        }
-
-        .spinner-path {
-            stroke-width: 6;
-        }
-    }
 `;
