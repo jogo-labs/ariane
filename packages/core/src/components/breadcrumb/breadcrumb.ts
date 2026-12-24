@@ -13,6 +13,7 @@ import { breadcrumbContext } from '../../context/breadcrumb.context.js';
 import { ArBreadcrumbItem } from '../breadcrumb-item/breadcrumb-item.js';
 import { AnchoredController } from '../../controllers/anchored.controller.js';
 import { LocalizeController } from '../../controllers/localize.controller.js';
+import { MediaQueryController } from '../../controllers/media-query.controller.js';
 
 /**
  * @summary Affiche un fil de liens qui montre à l'utilisateur sa position dans la hiérarchie du site, avec un affichage adapté au mobile et au desktop.
@@ -74,7 +75,14 @@ export class ArBreadcrumb extends ArianeElement {
     /** `matchMedia` n'existe pas hors navigateur (rendu serveur) : desktop par défaut. */
     @state() private isMobile = false;
 
-    private _mediaQueryList?: MediaQueryList | undefined;
+    private readonly _media = new MediaQueryController(
+        this,
+        () => `(min-width: ${this.desktopFrom}px)`,
+        (matches) => {
+            this.isMobile = !matches;
+        },
+        true,
+    );
 
     /**
      * Contrôle programmatique du panel mobile. Reflété comme attribut HTML.
@@ -134,7 +142,6 @@ export class ArBreadcrumb extends ArianeElement {
 
     override connectedCallback(): void {
         super.connectedCallback();
-        this._setupMediaQuery();
         // Fallback pour les items déjà présents dans le DOM avant que le provider soit prêt.
         // On attend la définition des tags réellement utilisés (pas un préfixe supposé) pour
         // fonctionner aussi bien avec des tags renommés indépendamment (import headless).
@@ -148,13 +155,8 @@ export class ArBreadcrumb extends ArianeElement {
         );
     }
 
-    override disconnectedCallback(): void {
-        super.disconnectedCallback();
-        this._teardownMediaQuery();
-    }
-
     override willUpdate(changed: PropertyValues<this>): void {
-        if (changed.has('desktopFrom') && this.hasUpdated) this._setupMediaQuery();
+        if (changed.has('desktopFrom') && this.hasUpdated) this._media.refresh();
         this._pushRenderState();
         // Le panel mobile disparaît du rendu en desktop : fermer directement le popover (avant que
         // son nœud ne soit retiré du DOM par le rendu) pour garder son état interne synchronisé, et
@@ -308,21 +310,4 @@ export class ArBreadcrumb extends ArianeElement {
         this._popover.hide();
         emitEvent(this, 'ar-breadcrumb-hidden');
     }
-
-    private _setupMediaQuery(): void {
-        this._teardownMediaQuery();
-        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-        this._mediaQueryList = window.matchMedia(`(min-width: ${this.desktopFrom}px)`);
-        this._mediaQueryList.addEventListener('change', this._handleMediaChange);
-        this.isMobile = !this._mediaQueryList.matches;
-    }
-
-    private _teardownMediaQuery(): void {
-        this._mediaQueryList?.removeEventListener('change', this._handleMediaChange);
-        this._mediaQueryList = undefined;
-    }
-
-    private _handleMediaChange = (): void => {
-        this.isMobile = !(this._mediaQueryList?.matches ?? true);
-    };
 }
