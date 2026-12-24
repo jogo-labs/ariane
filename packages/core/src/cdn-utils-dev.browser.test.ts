@@ -31,7 +31,7 @@ describe('cdn/utils.dev.js (développement)', () => {
             $code: 'zz',
             $name: 'Test',
             $dir: 'ltr',
-            loading: 'Texte via utils',
+            spinnerLoading: 'Texte via utils',
         } as Parameters<typeof utils.registerTranslation>[0]);
         await import('../cdn/autoloader.dev.js');
 
@@ -54,7 +54,7 @@ describe('cdn/utils.dev.js (développement)', () => {
             $code: 'zy',
             $name: 'Test partiel',
             $dir: 'ltr',
-            loading: 'Partiel',
+            spinnerLoading: 'Partiel',
         });
         await import('../cdn/autoloader.dev.js');
 
@@ -65,7 +65,7 @@ describe('cdn/utils.dev.js (développement)', () => {
         await customElements.whenDefined('ar-spinner');
         await (el as unknown as { updateComplete: Promise<boolean> }).updateComplete;
 
-        // `loadingDone` est absent de la traduction `zy` : repli sur l'anglais intégré.
+        // `spinnerLoadingDone` est absent de la traduction `zy` : repli sur l'anglais intégré.
         expect(el.shadowRoot?.querySelector('[part="status"] p')?.textContent).to.equal(
             'Loading complete',
         );
