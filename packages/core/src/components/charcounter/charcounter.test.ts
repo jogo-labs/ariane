@@ -531,12 +531,20 @@ describe('ArCharcounter', () => {
             expect(getPart(el, 'label')?.textContent).toBe('caractère restant');
         });
 
-        it('affiche la forme pluriel quand remaining = 0', async () => {
+        it('choisit la forme selon la catégorie de la langue : 0 est singulier en français', async () => {
             document.body.innerHTML = `<textarea id="f">${'x'.repeat(200)}</textarea>`;
             el = await fixture(
-                '<ar-charcounter for="f" max="200" unit-label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" lang="fr" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
-            expect(getPart(el, 'label')?.textContent).toBe('caractères restants');
+            expect(getPart(el, 'label')?.textContent).toBe('caractère restant');
+        });
+
+        it('choisit la forme selon la catégorie de la langue : 0 est pluriel en anglais', async () => {
+            document.body.innerHTML = `<textarea id="f">${'x'.repeat(200)}</textarea>`;
+            el = await fixture(
+                '<ar-charcounter for="f" max="200" lang="en" unit-label="character left|characters left"></ar-charcounter>',
+            );
+            expect(getPart(el, 'label')?.textContent).toBe('characters left');
         });
 
         it('affiche la forme pluriel quand remaining = 5', async () => {

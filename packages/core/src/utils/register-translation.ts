@@ -1,5 +1,6 @@
 import '../translations/built-in.js';
 import { registerTranslation as register } from '@shoelace-style/localize';
+import en from '../translations/en.js';
 import type { Translation } from '../types/translation.js';
 
 /**
@@ -12,4 +13,8 @@ import type { Translation } from '../types/translation.js';
  */
 export function registerTranslation(...translations: Translation[]): void {
     register(...translations);
+    // La bibliothèque garde pour repli l'objet du premier enregistrement (l'anglais intégré) et fusionne
+    // une surcharge de `en` dans un nouvel objet que ce repli ignore : on applique aussi la surcharge
+    // sur l'objet intégré, pour que les langues non fournies la voient.
+    for (const t of translations) if (t.$code.toLowerCase() === 'en') Object.assign(en, t);
 }

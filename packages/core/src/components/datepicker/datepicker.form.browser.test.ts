@@ -241,7 +241,7 @@ describe('ar-datepicker — formulaire', () => {
             expect(el.matches(':state(has-error)')).to.equal(false);
             expect(el.inputElement.getAttribute('aria-invalid')).to.equal('true');
             expect(el.validationMessage).to.equal(
-                `Date non reconnue. Format attendu : dd/MM/yyyy (ex. 31/12/${new Date().getFullYear()}).`,
+                `Date non reconnue. Exemple : 31/12/${new Date().getFullYear()}.`,
             );
         });
 

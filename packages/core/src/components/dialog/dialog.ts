@@ -407,7 +407,7 @@ export class ArDialog extends ArianeElement {
 
     override render(): TemplateResult {
         const headingLabel = this._getHeadingLabel();
-        const closeButtonLabel = this.closeLabel?.trim() || this.localize.term('closeDialog');
+        const closeButtonLabel = this.closeLabel?.trim() || this.localize.term('dialogClose');
 
         return html`
             <dialog
@@ -515,7 +515,7 @@ export class ArDialog extends ArianeElement {
     }
 
     private _announcePrevented(): void {
-        const message = this.preventedMessage?.trim() || this.localize.term('closingBlocked');
+        const message = this.preventedMessage?.trim() || this.localize.term('dialogClosingBlocked');
         announceA11y(message, 'assertive');
     }
 

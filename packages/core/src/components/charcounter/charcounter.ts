@@ -71,12 +71,6 @@ function unwatchValue(field: CounterField, listener: () => void): void {
     else delete (field as { value?: string }).value;
 }
 
-function pluralize(count: number, label: string): string {
-    if (!label.includes('|')) return label;
-    const [singular, plural] = label.split('|');
-    return Math.abs(count) === 1 ? singular : plural;
-}
-
 /**
  * @summary Affiche le nombre de caractères restants pour un champ de texte, et prévient avant d'atteindre la limite.
  * @localized
@@ -355,14 +349,22 @@ export class ArCharcounter extends ArianeElement {
         }
     }
 
+    /** Unité après le nombre : `unit-label` (« singulier|pluriel » facultatif) ou le terme traduit. */
+    private _unit(count: number): string {
+        const custom = this.unitLabel?.trim();
+        if (!custom) return this.localize.term('charcounterRemaining', count);
+        if (!custom.includes('|')) return custom;
+        const [one, other] = custom.split('|');
+        return new Intl.PluralRules(this.localize.lang()).select(count) === 'one' ? one : other;
+    }
+
     private _announceTransition(state: CharcounterState, remaining: number): void {
         if (state === 'warning') {
             clearA11yRegion('assertive');
-            const label = this.unitLabel?.trim() || this.localize.term('remainingLabel');
-            announceA11y(`${remaining} ${pluralize(remaining, label)}`, 'polite');
+            announceA11y(`${remaining} ${this._unit(remaining)}`, 'polite');
         } else if (state === 'error') {
             const excess = Math.abs(remaining);
-            announceA11y(this.localize.term('excessMessage', excess), 'assertive');
+            announceA11y(this.localize.term('charcounterExcess', excess), 'assertive');
         } else {
             clearA11yRegion('assertive');
             clearA11yRegion('polite');
@@ -388,10 +390,7 @@ export class ArCharcounter extends ArianeElement {
     override render(): TemplateResult | typeof nothing {
         if (this.max === undefined) return nothing;
         const remaining = this.max - this._count;
-        const label = pluralize(
-            remaining,
-            this.unitLabel?.trim() || this.localize.term('remainingLabel'),
-        );
+        const label = this._unit(remaining);
         return html`
             <span part="charcounter">
                 <slot name="warning-icon"></slot>

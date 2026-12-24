@@ -74,7 +74,7 @@ describe('ar-charcounter — accessibilité', () => {
 
             await new Promise((r) => setTimeout(r, 80));
             const region = document.getElementById('ar-live-region-polite');
-            expect(region?.textContent?.trim()).to.equal('0 caractères restants');
+            expect(region?.textContent?.trim()).to.equal('0 caractère restant');
         });
 
         it('annonce "Limite dépassée" en assertive', async () => {

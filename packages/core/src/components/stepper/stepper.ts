@@ -374,7 +374,7 @@ export class ArStepper extends ArianeElement {
         }
         if (this.navigation.tree.length) {
             const stepLabel = (order: number, isSubstep: boolean): string =>
-                this.localize.term('stepLabel', order, isSubstep);
+                this.localize.term('stepperStepLabel', order, isSubstep);
             pushItemRenderState(this.navigation.tree, this.mode, stepLabel);
         }
     }
@@ -395,7 +395,7 @@ export class ArStepper extends ArianeElement {
                   currentStepLabel: this.getCurrentStepLabel(),
                   currentSubStepLabel: this.getCurrentSubStepLabel(),
                   currentStepStatus: this.localize.term(
-                      'currentStepStatus',
+                      'stepperCurrentStepStatus',
                       this._currentStepIndex + 1,
                       steps.length,
                   ),

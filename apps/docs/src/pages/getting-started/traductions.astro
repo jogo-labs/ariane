@@ -179,7 +179,7 @@ import './translations/es.js'; // votre traduction (l'ordre d'import n'a pas d'i
 
             <p class="hint">
                 Avec <code>registerTranslation</code> importé de <code>@ariane-ui/core/utils</code> (ou de <code>cdn/utils.js</code>), les traductions intégrées sont enregistrées à l'import, l'anglais en premier : c'est
-                toujours la langue de repli, complète (c'est la version intégrée : une surcharge de <code>en</code> ne s'applique qu'aux pages en <code>en</code>). Pour <strong>surcharger</strong> une langue fournie
+                toujours la langue de repli, complète (une surcharge de <code>en</code> s'applique aussi aux langues que vous n'avez pas fournies). Pour <strong>surcharger</strong> une langue fournie
                 (<code>fr</code> ou <code>en</code>), enregistrez un objet partiel avec le même <code>$code</code> : seuls les termes que vous donnez changent, avant ou après le chargement des
                 composants. Une variante régionale s'ajoute avec son code (<code>fr-CA</code> ne s'applique qu'à <code>fr-CA</code>). Ces garanties ne valent pas pour un <code>registerTranslation</code> importé directement de <code>@shoelace-style/localize</code>, où la première traduction enregistrée
                 devient la langue de repli.

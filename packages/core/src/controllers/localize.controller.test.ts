@@ -19,11 +19,11 @@ describe('LocalizeController', () => {
     });
 
     it('enregistre les traductions intégrées à son import : un composant localisé n’a rien à importer', () => {
-        expect(termFor(controllerModule, 'en')('closeDialog')).toBe('Close dialog');
-        expect(termFor(controllerModule, 'fr')('closeDialog')).toBe('Fermer la boîte de dialogue');
+        expect(termFor(controllerModule, 'en')('dialogClose')).toBe('Close dialog');
+        expect(termFor(controllerModule, 'fr')('dialogClose')).toBe('Fermer la boîte de dialogue');
     });
 
     it('l’anglais est la langue de repli : une langue sans traduction s’affiche en anglais', () => {
-        expect(termFor(controllerModule, 'de')('closeDialog')).toBe('Close dialog');
+        expect(termFor(controllerModule, 'de')('dialogClose')).toBe('Close dialog');
     });
 });

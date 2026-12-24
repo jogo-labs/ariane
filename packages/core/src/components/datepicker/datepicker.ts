@@ -357,9 +357,9 @@ export class ArDatepicker extends ArianeFormElement {
         // LocalizeController retombe sur la traduction de base (en) si aucune variante
         // régionale n'est enregistrée.
         const locale = this.localize.lang();
-        const todayLabel = this.localize.term('today');
-        const closeLabel = this.localize.term('close');
-        const closeAriaLabel = this.localize.term('closeCalendar');
+        const todayLabel = this.localize.term('datepickerToday');
+        const closeLabel = this.localize.term('datepickerClose');
+        const closeAriaLabel = this.localize.term('datepickerCloseCalendar');
         const hasSlotError = this._hasSlot.test('error');
         // Sans label propre, le shadow DOM interdit de référencer le <label for> externe : son texte
         // nomme l'input interne par aria-label.
@@ -367,11 +367,11 @@ export class ArDatepicker extends ArianeFormElement {
         const externalLabel = hasOwnLabel ? '' : this.externalLabelText;
         const ariaInvalid = hasSlotError || this._isUserInvalid();
         const formattedExample = this._formatExample();
-        const formatLine = this.localize.term('expectedFormat', this.format, formattedExample);
+        const formatLine = this.localize.term('datepickerExpectedFormat', formattedExample);
         const rangeText = this._rangeText(locale);
         const defaultHint = rangeText
             ? html`${formatLine}<br />
-                  ${this.localize.term('availableDates', rangeText)}`
+                  ${this.localize.term('datepickerAvailableDates', rangeText)}`
             : formatLine;
         // Largeur fonctionnelle par défaut de l'input, dérivée de la longueur de la date
         // formatée (+ marge pour curseur/padding) — indépendante de la largeur du hint, qui peut
@@ -408,7 +408,7 @@ export class ArDatepicker extends ArianeFormElement {
                         part="trigger"
                         type="button"
                         ?disabled=${this.effectiveDisabled || this.readOnly}
-                        aria-label=${this.localize.term('openCalendar')}
+                        aria-label=${this.localize.term('datepickerOpenCalendar')}
                         aria-haspopup="dialog"
                         aria-expanded=${this.open}
                         @click=${this._handleTriggerClick}
@@ -446,7 +446,7 @@ export class ArDatepicker extends ArianeFormElement {
                     popover="auto"
                     role="dialog"
                     aria-modal="true"
-                    aria-label=${this.localize.term('selectDate')}
+                    aria-label=${this.localize.term('datepickerSelectDate')}
                     aria-labelledby=${this.open ? `dp-month-${this._uid}` : nothing}
                     aria-busy=${this.pending ? 'true' : nothing}
                     id="ar-dp-panel-${this._uid}"
@@ -487,7 +487,7 @@ export class ArDatepicker extends ArianeFormElement {
                 <button
                     part="nav-button prev-year action-button"
                     type="button"
-                    aria-label=${this.localize.term('previousYear')}
+                    aria-label=${this.localize.term('datepickerPreviousYear')}
                     @click=${() => this._nav(() => this._calendar.previousYear())}
                 >
                     «
@@ -495,7 +495,7 @@ export class ArDatepicker extends ArianeFormElement {
                 <button
                     part="nav-button prev-month action-button"
                     type="button"
-                    aria-label=${this.localize.term('previousMonth')}
+                    aria-label=${this.localize.term('datepickerPreviousMonth')}
                     @click=${() => this._nav(() => this._calendar.previousMonth())}
                 >
                     ‹
@@ -504,7 +504,7 @@ export class ArDatepicker extends ArianeFormElement {
                 <button
                     part="nav-button next-month action-button"
                     type="button"
-                    aria-label=${this.localize.term('nextMonth')}
+                    aria-label=${this.localize.term('datepickerNextMonth')}
                     @click=${() => this._nav(() => this._calendar.nextMonth())}
                 >
                     ›
@@ -512,7 +512,7 @@ export class ArDatepicker extends ArianeFormElement {
                 <button
                     part="nav-button next-year action-button"
                     type="button"
-                    aria-label=${this.localize.term('nextYear')}
+                    aria-label=${this.localize.term('datepickerNextYear')}
                     @click=${() => this._nav(() => this._calendar.nextYear())}
                 >
                     »
@@ -572,7 +572,7 @@ export class ArDatepicker extends ArianeFormElement {
         const otherMonth = !this._calendar.isSameMonth(day);
 
         const ariaLabel = selected
-            ? this.localize.term('daySelected', dayLabelFormat.format(day))
+            ? this.localize.term('datepickerDaySelected', dayLabelFormat.format(day))
             : dayLabelFormat.format(day);
 
         const classes = [
@@ -717,15 +717,18 @@ export class ArDatepicker extends ArianeFormElement {
 
         if (minDate && maxDate) {
             return this.localize.term(
-                'dateRangeBetween',
+                'datepickerDateRangeBetween',
                 this._formatOrdinalDate(minDate, locale),
                 this._formatOrdinalDate(maxDate, locale),
             );
         }
         if (minDate)
-            return this.localize.term('dateRangeFrom', this._formatOrdinalDate(minDate, locale));
+            return this.localize.term(
+                'datepickerDateRangeFrom',
+                this._formatOrdinalDate(minDate, locale),
+            );
         return this.localize.term(
-            'dateRangeUntil',
+            'datepickerDateRangeUntil',
             this._formatOrdinalDate(maxDate as Date, locale),
         );
     }
@@ -745,7 +748,7 @@ export class ArDatepicker extends ArianeFormElement {
             month: 'long',
             year: 'numeric',
         }).format(date);
-        return this.localize.term('formatOrdinalDate', date, monthYearText, fullDateText);
+        return this.localize.term('datepickerFormatOrdinalDate', date, monthYearText, fullDateText);
     }
 
     /** Cache des Intl.DateTimeFormat par locale — évite de reconstruire un formatter à chaque render. */
@@ -1039,11 +1042,7 @@ export class ArDatepicker extends ArianeFormElement {
         if (this._badInput) {
             return {
                 flags: { badInput: true },
-                message: this.localize.term(
-                    'datepickerValidationBadInput',
-                    this.format,
-                    this._formatExample(),
-                ),
+                message: this.localize.term('datepickerValidationBadInput', this._formatExample()),
             };
         }
         if (this.required && !this.value) {

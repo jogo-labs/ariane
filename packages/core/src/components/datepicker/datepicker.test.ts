@@ -257,9 +257,7 @@ describe('ArDatepicker', () => {
             el = await fixture('<ar-datepicker></ar-datepicker>');
             const year = new Date().getFullYear();
             const hint = getPart(el, 'hint');
-            expect(hint?.textContent?.trim()).toBe(
-                `Format attendu : dd/MM/yyyy (ex. 31/12/${year})`,
-            );
+            expect(hint?.textContent?.trim()).toBe(`Exemple : 31/12/${year}`);
         });
 
         it('hint par défaut mentionne la plage quand min et max sont définis', async () => {
@@ -309,7 +307,7 @@ describe('ArDatepicker', () => {
             await waitForUpdate(el);
             const year = new Date().getFullYear();
             const hint = getPart(el, 'hint');
-            expect(hint?.textContent).toContain(`Expected format: dd/MM/yyyy (e.g. 31/12/${year})`);
+            expect(hint?.textContent).toContain(`Example: 31/12/${year}`);
             expect(hint?.textContent).toContain(
                 'Available dates: between January 1, 2026 and December 31, 2026',
             );
@@ -670,7 +668,7 @@ describe('ArDatepicker', () => {
     });
 
     describe('fonds par défaut du calendrier (thème)', () => {
-        it("ariane.css définit un background pour ::part(header)/::part(footer), et les tokens color/background-color de la cellule jour (pas ::part(day) : un ::part() de l'outer stylesheet du thème l'emporterait sur les surcharges d'état .today/.selected/:hover du composant, cf #129)", async () => {
+        it("ariane.css définit un background pour ::part(header)/::part(footer), et les tokens color/background-color de la cellule jour (pas ::part(day) : un ::part() de l'outer stylesheet du thème l'emporterait sur les surcharges d'état .datepickerToday/.selected/:hover du composant, cf #129)", async () => {
             // Lecture directe du fichier source : le thème n'est pas chargé dans
             // l'environnement de test (happy-dom), voir vitest.config.ts.
             // `new URL(relative, import.meta.url)` est évité car happy-dom remplace le

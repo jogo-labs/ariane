@@ -44,7 +44,9 @@ variants:
       label: Label personnalisé
       description: |
           L'attribut `unit-label` (le mot affiché après le chiffre) accepte la syntaxe `"singulier|pluriel"` — le composant choisit
-          automatiquement la forme selon le nombre de caractères restants. Le même texte
+          automatiquement la forme selon le nombre de caractères restants et la langue (`lang`) :
+          0 est au singulier en français, au pluriel en anglais. Pour plus de deux formes (polonais…),
+          fournir le terme de traduction `charcounterRemaining(count)`. Le même texte
           est utilisé dans les annonces `aria-live` : l'annonce de passage en avertissement
           dit par exemple _"1 caractère restant"_ ou _"12 caractères restants"_.
           Sans pipe, le texte est utilisé tel quel, quel que soit le nombre.

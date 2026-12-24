@@ -15,70 +15,76 @@ import type { TableSortType, TableSortOrder } from '../components/table-sort/tab
  */
 export interface FullTranslation extends BaseTranslation {
     // ar-table-sort
-    sortAscending: (type: TableSortType) => string;
-    sortDescending: (type: TableSortType) => string;
-    sortReset: (type: TableSortType) => string;
-    sortPending: string;
-    sortInProgress: string;
-    sortApplied: (columnLabel: string, order: TableSortOrder) => string;
-    sortFailed: (columnLabel: string) => string;
+    tableSortAscending: (type: TableSortType) => string;
+    tableSortDescending: (type: TableSortType) => string;
+    tableSortReset: (type: TableSortType) => string;
+    tableSortPending: string;
+    tableSortInProgress: string;
+    tableSortApplied: (columnLabel: string, order: TableSortOrder) => string;
+    tableSortFailed: (columnLabel: string) => string;
 
     // ar-datepicker
     datepickerPending: string;
-    today: string;
-    close: string;
-    closeCalendar: string;
-    openCalendar: string;
-    selectDate: string;
-    previousYear: string;
-    previousMonth: string;
-    nextMonth: string;
-    nextYear: string;
-    daySelected: (formattedDate: string) => string;
-    expectedFormat: (format: string, example: string) => string;
-    availableDates: (range: string) => string;
-    dateRangeBetween: (from: string, to: string) => string;
-    dateRangeFrom: (from: string) => string;
-    dateRangeUntil: (to: string) => string;
+    datepickerToday: string;
+    datepickerClose: string;
+    datepickerCloseCalendar: string;
+    datepickerOpenCalendar: string;
+    datepickerSelectDate: string;
+    datepickerPreviousYear: string;
+    datepickerPreviousMonth: string;
+    datepickerNextMonth: string;
+    datepickerNextYear: string;
+    datepickerDaySelected: (formattedDate: string) => string;
+    datepickerExpectedFormat: (example: string) => string;
+    datepickerAvailableDates: (range: string) => string;
+    datepickerDateRangeBetween: (from: string, to: string) => string;
+    datepickerDateRangeFrom: (from: string) => string;
+    datepickerDateRangeUntil: (to: string) => string;
     /** `monthYearText`/`fullDateText` sont déjà formatés via Intl (locale-aware) — le terme
      *  décide seulement s'il faut un marqueur ordinal (ex. « 1er » en français). */
-    formatOrdinalDate: (date: Date, monthYearText: string, fullDateText: string) => string;
+    datepickerFormatOrdinalDate: (
+        date: Date,
+        monthYearText: string,
+        fullDateText: string,
+    ) => string;
 
     // ar-pagination
-    previousPage: (page: number, total: number) => string;
-    nextPage: (page: number, total: number) => string;
-    pageStatus: (page: number, total: number) => string;
-    compactPageStatus: (current: number, total: number) => string;
-    goToPage: string;
+    paginationPreviousPage: (page: number, total: number) => string;
+    paginationNextPage: (page: number, total: number) => string;
+    paginationPageStatus: (page: number, total: number) => string;
+    paginationCompactPageStatus: (current: number, total: number) => string;
+    paginationGoToPage: string;
     paginationPending: string;
     paginationLandmark: (page: number, total: number) => string;
 
     // ar-stepper
     stepperNavLabel: string;
     stepperPending: string;
-    stepLabel: (order: number, isSubstep: boolean) => string;
-    currentStepStatus: (current: number, total: number) => string;
+    stepperStepLabel: (order: number, isSubstep: boolean) => string;
+    stepperCurrentStepStatus: (current: number, total: number) => string;
 
     // ar-breadcrumb
     breadcrumbNavLabel: string;
-    showBreadcrumb: string;
+    breadcrumbShow: string;
 
     // ar-charcounter
-    remainingLabel: string;
-    excessMessage: (count: number) => string;
+    /** Unité affichée après le nombre de caractères restants : à accorder selon `count`
+     *  (`Intl.PluralRules` donne les catégories de la langue). */
+    charcounterRemaining: (count: number) => string;
+    charcounterExcess: (count: number) => string;
 
     // ar-spinner
-    loading: string;
-    loadingDone: string;
+    spinnerLoading: string;
+    spinnerLoadingDone: string;
 
     // ar-dialog
-    closeDialog: string;
-    closingBlocked: string;
+    dialogClose: string;
+    dialogClosingBlocked: string;
     dialogPending: string;
     dialogDefaultLabel: string;
 
     // ar-alert
-    closeAlert: string;
+    alertClose: string;
     // Validation des formulaires — messages de validité native (`validationMessage`, bulle du
     // navigateur), pas le contenu du slot `error`. Nom = `validation` + drapeau de ValidityState
     // avec majuscule initiale, seulement si le texte vaut pour tout champ (`validationValueMissing`).
@@ -87,7 +93,7 @@ export interface FullTranslation extends BaseTranslation {
     validationValueMissing: string;
     datepickerValidationRangeUnderflow: (min: string) => string;
     datepickerValidationRangeOverflow: (max: string) => string;
-    datepickerValidationBadInput: (format: string, example: string) => string;
+    datepickerValidationBadInput: (example: string) => string;
     datepickerValidationStepMismatch: string;
 }
 

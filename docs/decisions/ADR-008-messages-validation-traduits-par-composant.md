@@ -47,3 +47,9 @@ Le composant fournit ses messages de validation, traduits, qui suivent l'attribu
 
 - Si les navigateurs exposent un jour les messages natifs par drapeau, sans qu'il faille créer un état de validité pour les lire, une recopie redeviendrait attractive : tous les messages cesseraient d'avoir un coût de traduction. `badInput` resterait propre au composant tant que l'input interne est un champ texte avec un `format` libre.
 - Si la recopie du format de borne du navigateur cesse d'être ambiguë avec le `format` du champ.
+
+## Complément (#424)
+
+La règle de portée vaut pour **tous** les termes de traduction, pas seulement ceux de validation : un terme porte le nom de son composant (`datepickerClose`, `spinnerLoading`, `paginationGoToPage`, `tableSortAscending`…). Seul `validationValueMissing` reste sans préfixe, parce que son texte vaut pour tout champ. Un renommage casse les surcharges, un ajout non : la règle est appliquée une fois, avant la bêta, plutôt que « préfixe sauf nom évident ».
+
+Les termes qui dépendent d'un nombre (`charcounterRemaining`, `charcounterExcess`) sont des fonctions de `count` : chaque langue choisit sa forme avec `Intl.PluralRules`, sans syntaxe `singulier|pluriel` dans la traduction. L'aide et le message `badInput` du datepicker montrent un exemple de date formaté selon `format`, jamais les jetons techniques (`dd/MM/yyyy`) : un `format` libre ne se traduit pas mécaniquement.

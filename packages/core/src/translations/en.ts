@@ -7,27 +7,27 @@ const translation: FullTranslation = {
     $dir: 'ltr',
 
     // ── ar-table-sort ────────────────────────────────────────────────────
-    sortAscending: (type) =>
+    tableSortAscending: (type) =>
         ({
             alpha: 'Sort A to Z',
             numeric: 'Sort in ascending order',
             date: 'Sort oldest to newest',
         })[type],
-    sortDescending: (type) =>
+    tableSortDescending: (type) =>
         ({
             alpha: 'Sort Z to A',
             numeric: 'Sort in descending order',
             date: 'Sort newest to oldest',
         })[type],
-    sortReset: (type) =>
+    tableSortReset: (type) =>
         ({
             alpha: 'Remove alphabetical sort',
             numeric: 'Remove numeric sort',
             date: 'Remove chronological sort',
         })[type],
-    sortPending: 'Sorting…',
-    sortInProgress: 'Sorting in progress, please wait.',
-    sortApplied: (columnLabel, order) => {
+    tableSortPending: 'Sorting…',
+    tableSortInProgress: 'Sorting in progress, please wait.',
+    tableSortApplied: (columnLabel, order) => {
         const suffix =
             order === 'none'
                 ? 'sort removed'
@@ -36,70 +36,72 @@ const translation: FullTranslation = {
                   : 'descending sort applied';
         return `${columnLabel}: ${suffix}`;
     },
-    sortFailed: (columnLabel) => `${columnLabel}: sort failed.`,
+    tableSortFailed: (columnLabel) => `${columnLabel}: sort failed.`,
 
     // ── ar-datepicker ────────────────────────────────────────────────────
     datepickerPending: 'Loading…',
-    today: 'Today',
-    close: 'Close',
-    closeCalendar: 'Close calendar',
-    openCalendar: 'Open calendar',
-    selectDate: 'Select a date',
-    previousYear: 'Previous year',
-    previousMonth: 'Previous month',
-    nextMonth: 'Next month',
-    nextYear: 'Next year',
-    daySelected: (formattedDate) => `${formattedDate}, selected`,
-    expectedFormat: (fmt, example) => `Expected format: ${fmt} (e.g. ${example})`,
-    availableDates: (range) => `Available dates: ${range}`,
-    dateRangeBetween: (from, to) => `between ${from} and ${to}`,
-    dateRangeFrom: (from) => `from ${from}`,
-    dateRangeUntil: (to) => `until ${to}`,
-    formatOrdinalDate: (_date, _monthYearText, fullDateText) => fullDateText,
+    datepickerToday: 'Today',
+    datepickerClose: 'Close',
+    datepickerCloseCalendar: 'Close calendar',
+    datepickerOpenCalendar: 'Open calendar',
+    datepickerSelectDate: 'Select a date',
+    datepickerPreviousYear: 'Previous year',
+    datepickerPreviousMonth: 'Previous month',
+    datepickerNextMonth: 'Next month',
+    datepickerNextYear: 'Next year',
+    datepickerDaySelected: (formattedDate) => `${formattedDate}, selected`,
+    datepickerExpectedFormat: (example) => `Example: ${example}`,
+    datepickerAvailableDates: (range) => `Available dates: ${range}`,
+    datepickerDateRangeBetween: (from, to) => `between ${from} and ${to}`,
+    datepickerDateRangeFrom: (from) => `from ${from}`,
+    datepickerDateRangeUntil: (to) => `until ${to}`,
+    datepickerFormatOrdinalDate: (_date, _monthYearText, fullDateText) => fullDateText,
 
     // ── ar-pagination ────────────────────────────────────────────────────
-    previousPage: (page, total) => `Previous page (page ${page} of ${total})`,
-    nextPage: (page, total) => `Next page (page ${page} of ${total})`,
-    pageStatus: (page, total) => `Page ${page} of ${total}`,
-    compactPageStatus: (current, total) => `Page ${current} / ${total}`,
-    goToPage: 'Go to page',
+    paginationPreviousPage: (page, total) => `Previous page (page ${page} of ${total})`,
+    paginationNextPage: (page, total) => `Next page (page ${page} of ${total})`,
+    paginationPageStatus: (page, total) => `Page ${page} of ${total}`,
+    paginationCompactPageStatus: (current, total) => `Page ${current} / ${total}`,
+    paginationGoToPage: 'Go to page',
     paginationPending: 'Loading…',
     paginationLandmark: (page, total) => `Pagination, page ${page} of ${total}`,
 
     // ── ar-stepper ───────────────────────────────────────────────────────
     stepperNavLabel: 'Form steps',
     stepperPending: 'Loading…',
-    stepLabel: (order, isSubstep) => `${isSubstep ? 'sub-' : ''}step ${order}:`,
-    currentStepStatus: (current, total) => `Step ${current} / ${total} (in progress)`,
+    stepperStepLabel: (order, isSubstep) => `${isSubstep ? 'sub-' : ''}step ${order}:`,
+    stepperCurrentStepStatus: (current, total) => `Step ${current} / ${total} (in progress)`,
 
     // ── ar-breadcrumb ────────────────────────────────────────────────────
     breadcrumbNavLabel: 'You are here',
-    showBreadcrumb: 'Show breadcrumb',
+    breadcrumbShow: 'Show breadcrumb',
 
     // ── ar-charcounter ───────────────────────────────────────────────────
-    remainingLabel: 'character remaining|characters remaining',
-    excessMessage: (count) =>
-        `Limit exceeded by ${count} ${count === 1 ? 'character' : 'characters'}`,
+    charcounterRemaining: (count) =>
+        new Intl.PluralRules('en').select(count) === 'one'
+            ? 'character remaining'
+            : 'characters remaining',
+    charcounterExcess: (count) =>
+        `Limit exceeded by ${count} ${new Intl.PluralRules('en').select(count) === 'one' ? 'character' : 'characters'}`,
 
     // ── ar-spinner ───────────────────────────────────────────────────────
-    loading: 'Content is loading',
-    loadingDone: 'Loading complete',
+    spinnerLoading: 'Content is loading',
+    spinnerLoadingDone: 'Loading complete',
 
     // ── ar-dialog ────────────────────────────────────────────────────────
-    closeDialog: 'Close dialog',
-    closingBlocked: 'Closing blocked.',
+    dialogClose: 'Close dialog',
+    dialogClosingBlocked: 'Closing blocked.',
     dialogPending: 'Processing…',
     dialogDefaultLabel: 'Dialog',
 
     // ── ar-alert ─────────────────────────────────────────────────────────
-    closeAlert: 'Close alert',
+    alertClose: 'Close alert',
 
     // ── Form validation ──────────────────────────────────────────────────
     validationValueMissing: 'Please fill out this field.',
     datepickerValidationRangeUnderflow: (min) => `Date must be ${min} or later.`,
     datepickerValidationRangeOverflow: (max) => `Date must be ${max} or earlier.`,
-    datepickerValidationBadInput: (format, example) =>
-        `Date not recognized. Expected format: ${format} (e.g. ${example}).`,
+    datepickerValidationBadInput: (example) => `Date not recognized. Example: ${example}.`,
     datepickerValidationStepMismatch: 'This date is not available.',
 };
 

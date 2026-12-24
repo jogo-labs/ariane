@@ -377,8 +377,12 @@ export class ArPagination extends ArianeElement {
         const previousPageNumber = _clamp(current - 1, 1, total > 1 ? total - 1 : 1);
         const nextPageNumber = _clamp(current + 1, 1, total);
         const landmarkLabel = this.localize.term('paginationLandmark', current, total);
-        const previousPageSrOnly = this.localize.term('previousPage', previousPageNumber, total);
-        const nextPageSrOnly = this.localize.term('nextPage', nextPageNumber, total);
+        const previousPageSrOnly = this.localize.term(
+            'paginationPreviousPage',
+            previousPageNumber,
+            total,
+        );
+        const nextPageSrOnly = this.localize.term('paginationNextPage', nextPageNumber, total);
 
         return html` <nav
             part="pagination"
@@ -502,7 +506,7 @@ export class ArPagination extends ArianeElement {
      * eux (voir garde globale sur les bindings adjacents dans un conteneur flex).
      */
     protected renderPageLabel(page: number, total: number): TemplateResult {
-        const status = this.localize.term('pageStatus', page, total);
+        const status = this.localize.term('paginationPageStatus', page, total);
         return html`<span class="sr-only">${status}</span><span aria-hidden="true">${page}</span>`;
     }
 
@@ -518,7 +522,7 @@ export class ArPagination extends ArianeElement {
      * desktop, seulement rendu différemment.
      */
     protected renderPageSelect(current: number, total: number): TemplateResult {
-        const goToPageLabel = this.localize.term('goToPage');
+        const goToPageLabel = this.localize.term('paginationGoToPage');
         return html`<li part="item page-select">
             <span class="sr-only" id="ar-pagination-select-label">${goToPageLabel}</span>
             <select
@@ -532,7 +536,7 @@ export class ArPagination extends ArianeElement {
                         : // Pas besoin d'idiome anti-whitespace ici : le navigateur collapse les espaces
                           // dans le label texte d'un <option>, contrairement à .textContent d'un <p>/<span>.
                           html`<option value=${page} ?selected=${page === current}>
-                              ${this.localize.term('pageStatus', page, total)}
+                              ${this.localize.term('paginationPageStatus', page, total)}
                           </option>`,
                 )}
             </select>
@@ -548,7 +552,9 @@ export class ArPagination extends ArianeElement {
      */
     protected renderCompactLabel(current: number, total: number): TemplateResult {
         return html`<li part="item page-label" aria-hidden="true">
-            <span part="label">${this.localize.term('compactPageStatus', current, total)}</span>
+            <span part="label"
+                >${this.localize.term('paginationCompactPageStatus', current, total)}</span
+            >
         </li>`;
     }
 
@@ -613,6 +619,9 @@ export class ArPagination extends ArianeElement {
     }
 
     private _announcePageChange(): void {
-        announceA11y(this.localize.term('pageStatus', this.current, this.total), 'polite');
+        announceA11y(
+            this.localize.term('paginationPageStatus', this.current, this.total),
+            'polite',
+        );
     }
 }
