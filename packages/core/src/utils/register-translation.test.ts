@@ -23,18 +23,18 @@ describe('registerTranslation (enrobage de /utils)', () => {
     });
 
     it('en est le repli complet même si une autre langue est enregistrée en premier', () => {
-        register({ $code: 'es', $name: 'Español', $dir: 'ltr', closeAlert: 'Cerrar' });
+        register({ $code: 'es', $name: 'Español', $dir: 'ltr', alertClose: 'Cerrar' });
 
-        expect(termFor(controllerModule, 'de')('closeDialog')).toBe('Close dialog');
-        expect(termFor(controllerModule, 'es')('closeAlert')).toBe('Cerrar');
-        expect(termFor(controllerModule, 'es')('closeDialog')).toBe('Close dialog');
+        expect(termFor(controllerModule, 'de')('dialogClose')).toBe('Close dialog');
+        expect(termFor(controllerModule, 'es')('alertClose')).toBe('Cerrar');
+        expect(termFor(controllerModule, 'es')('dialogClose')).toBe('Close dialog');
     });
 
     it('une surcharge de fr ne change pas le repli (anglais intégré)', () => {
-        register({ $code: 'fr', $name: 'Français', $dir: 'ltr', closeDialog: 'Fermer la fenêtre' });
+        register({ $code: 'fr', $name: 'Français', $dir: 'ltr', dialogClose: 'Fermer la fenêtre' });
 
-        expect(termFor(controllerModule, 'fr')('closeDialog')).toBe('Fermer la fenêtre');
-        expect(termFor(controllerModule, 'de')('closeDialog')).toBe('Close dialog');
+        expect(termFor(controllerModule, 'fr')('dialogClose')).toBe('Fermer la fenêtre');
+        expect(termFor(controllerModule, 'de')('dialogClose')).toBe('Close dialog');
     });
 
     it('une surcharge partielle de fr enregistrée avant les composants est conservée', async () => {
@@ -42,25 +42,25 @@ describe('registerTranslation (enrobage de /utils)', () => {
             $code: 'fr',
             $name: 'Français',
             $dir: 'ltr',
-            closeAlert: 'Fermer ce bandeau',
+            alertClose: 'Fermer ce bandeau',
         });
         // Les composants importent fr.ts : le module déjà évalué ne ré-enregistre rien.
         await import('../translations/fr.js');
         await import('../translations/en.js');
 
         const term = termFor(controllerModule, 'fr');
-        expect(term('closeAlert')).toBe('Fermer ce bandeau');
-        expect(term('closeDialog')).toBe('Fermer la boîte de dialogue');
+        expect(term('alertClose')).toBe('Fermer ce bandeau');
+        expect(term('dialogClose')).toBe('Fermer la boîte de dialogue');
     });
 
     it('une surcharge partielle de en enregistrée avant les composants est conservée', async () => {
-        register({ $code: 'en', $name: 'English', $dir: 'ltr', closeAlert: 'Dismiss this banner' });
+        register({ $code: 'en', $name: 'English', $dir: 'ltr', alertClose: 'Dismiss this banner' });
         await import('../translations/fr.js');
         await import('../translations/en.js');
 
         const term = termFor(controllerModule, 'en');
-        expect(term('closeAlert')).toBe('Dismiss this banner');
-        expect(term('closeDialog')).toBe('Close dialog');
+        expect(term('alertClose')).toBe('Dismiss this banner');
+        expect(term('dialogClose')).toBe('Close dialog');
     });
 
     it('une variante régionale ne remplace que sa région', () => {
@@ -68,16 +68,16 @@ describe('registerTranslation (enrobage de /utils)', () => {
             $code: 'fr-CA',
             $name: 'Français (Canada)',
             $dir: 'ltr',
-            closeAlert: 'Fermer (CA)',
+            alertClose: 'Fermer (CA)',
         });
 
-        expect(termFor(controllerModule, 'fr-CA')('closeAlert')).toBe('Fermer (CA)');
-        expect(termFor(controllerModule, 'fr-FR')('closeAlert')).toBe("Fermer l'alerte");
+        expect(termFor(controllerModule, 'fr-CA')('alertClose')).toBe('Fermer (CA)');
+        expect(termFor(controllerModule, 'fr-FR')('alertClose')).toBe("Fermer l'alerte");
     });
 
     it('en reste disponible une fois les composants chargés', async () => {
         await import('../translations/en.js');
 
-        expect(termFor(controllerModule, 'en')('closeAlert')).toBe('Close alert');
+        expect(termFor(controllerModule, 'en')('alertClose')).toBe('Close alert');
     });
 });

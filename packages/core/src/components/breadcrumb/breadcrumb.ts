@@ -214,7 +214,7 @@ export class ArBreadcrumb extends ArianeElement {
         if (items.length === 0) return;
 
         const navLabel = this.localize.term('breadcrumbNavLabel');
-        const showLabel = this.localize.term('showBreadcrumb');
+        const showLabel = this.localize.term('breadcrumbShow');
 
         return html`
             <nav part="breadcrumb" role="navigation" aria-labelledby="breadcrumb-label">

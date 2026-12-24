@@ -18,7 +18,7 @@ class TestArianeElementBrowser extends ArianeElement {
 class TestLocalized extends ArianeElement {
     private _localize = new LocalizeController(this);
     protected override render() {
-        return html`${this._localize.term('close')}`;
+        return html`${this._localize.term('datepickerClose')}`;
     }
 }
 if (!customElements.get('test-ariane-localized')) {

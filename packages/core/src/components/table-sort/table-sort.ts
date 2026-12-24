@@ -96,7 +96,7 @@ export class ArTableSort extends ArianeElement {
             this.toggleState('pending', this.pending);
             // `false` explicite : pas d'annonce pour un `pending` posé dès le montage.
             if (this.pending && changed.get('pending') === false) {
-                announceA11y(this.localize.term('sortPending'));
+                announceA11y(this.localize.term('tableSortPending'));
             }
         }
         // Demande encore en cours alors que pending est levé : ni confirm() ni reject() ne sont
@@ -106,8 +106,8 @@ export class ArTableSort extends ArianeElement {
             this._pendingOrder = null;
             announceA11y(
                 this.order === requested
-                    ? this.localize.term('sortApplied', this._getColumnLabel(), requested)
-                    : this.localize.term('sortFailed', this._getColumnLabel()),
+                    ? this.localize.term('tableSortApplied', this._getColumnLabel(), requested)
+                    : this.localize.term('tableSortFailed', this._getColumnLabel()),
             );
         }
     }
@@ -119,7 +119,7 @@ export class ArTableSort extends ArianeElement {
         this._pendingOrder = null;
         this.pending = false;
         this.order = newOrder;
-        announceA11y(this.localize.term('sortApplied', this._getColumnLabel(), newOrder));
+        announceA11y(this.localize.term('tableSortApplied', this._getColumnLabel(), newOrder));
     }
 
     /**
@@ -133,7 +133,7 @@ export class ArTableSort extends ArianeElement {
         }
         if (this.order === 'none') return;
         this.order = 'none';
-        announceA11y(this.localize.term('sortApplied', this._getColumnLabel(), 'none'));
+        announceA11y(this.localize.term('tableSortApplied', this._getColumnLabel(), 'none'));
     }
 
     /**
@@ -145,7 +145,7 @@ export class ArTableSort extends ArianeElement {
         if (!this._pendingOrder) return;
         this._pendingOrder = null;
         this.pending = false;
-        announceA11y(reason ?? this.localize.term('sortFailed', this._getColumnLabel()));
+        announceA11y(reason ?? this.localize.term('tableSortFailed', this._getColumnLabel()));
     }
 
     private _syncParentTh(): void {
@@ -176,7 +176,7 @@ export class ArTableSort extends ArianeElement {
 
     private _handleClick(): void {
         if (this.pending) {
-            announceA11y(this.localize.term('sortInProgress'));
+            announceA11y(this.localize.term('tableSortInProgress'));
             return;
         }
         const requestedOrder = nextOrder(this.order);
@@ -193,10 +193,10 @@ export class ArTableSort extends ArianeElement {
     }
 
     private _getActionLabel(): string {
-        if (this.pending) return this.localize.term('sortPending');
-        if (this.order === 'none') return this.localize.term('sortAscending', this.type);
-        if (this.order === 'asc') return this.localize.term('sortDescending', this.type);
-        return this.localize.term('sortReset', this.type);
+        if (this.pending) return this.localize.term('tableSortPending');
+        if (this.order === 'none') return this.localize.term('tableSortAscending', this.type);
+        if (this.order === 'asc') return this.localize.term('tableSortDescending', this.type);
+        return this.localize.term('tableSortReset', this.type);
     }
 
     override render() {

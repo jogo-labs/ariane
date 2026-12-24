@@ -45,24 +45,24 @@ describe('types Translation et FullTranslation', () => {
     it('accepte une traduction partielle, fonctions comprises', () => {
         const body = `const t: Translation = {
             $code: 'es', $name: 'Español', $dir: 'ltr',
-            closeAlert: 'Cerrar',
-            sortFailed: (columnLabel: string) => columnLabel,
+            alertClose: 'Cerrar',
+            tableSortFailed: (columnLabel: string) => columnLabel,
         }; void t;`;
         expect(check(body)).toEqual([]);
     });
 
     it('rejette un terme inconnu', () => {
-        const body = `const t: Translation = { $code: 'es', $name: 'E', $dir: 'ltr', closeAlerte: 'x' }; void t;`;
-        expect(check(body).join('\n')).toContain('closeAlerte');
+        const body = `const t: Translation = { $code: 'es', $name: 'E', $dir: 'ltr', alertClosee: 'x' }; void t;`;
+        expect(check(body).join('\n')).toContain('alertClosee');
     });
 
     it('rejette un terme du mauvais type', () => {
-        const body = `const t: Translation = { $code: 'es', $name: 'E', $dir: 'ltr', closeAlert: 3 }; void t;`;
+        const body = `const t: Translation = { $code: 'es', $name: 'E', $dir: 'ltr', alertClose: 3 }; void t;`;
         expect(check(body).join('\n')).toContain("'number' is not assignable to type 'string'");
     });
 
     it('exige $code, $name et $dir', () => {
-        const body = `const t: Translation = { closeAlert: 'x' }; void t;`;
+        const body = `const t: Translation = { alertClose: 'x' }; void t;`;
         expect(check(body).length).toBeGreaterThan(0);
     });
 

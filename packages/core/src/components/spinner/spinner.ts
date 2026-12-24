@@ -70,8 +70,8 @@ export class ArSpinner extends ArianeElement {
 
     override render(): TemplateResult {
         const label = this.done
-            ? this.doneLabel?.trim() || this.localize.term('loadingDone')
-            : this.loadingLabel?.trim() || this.localize.term('loading');
+            ? this.doneLabel?.trim() || this.localize.term('spinnerLoadingDone')
+            : this.loadingLabel?.trim() || this.localize.term('spinnerLoading');
         return html` <svg
                 part="spinner"
                 class="spinner"

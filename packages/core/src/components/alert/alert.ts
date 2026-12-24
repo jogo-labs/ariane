@@ -204,7 +204,7 @@ export class ArAlert extends ArianeElement {
                           part="close-button action-button"
                           @click=${this._hide}
                           type="button"
-                          aria-label=${this.localize.term('closeAlert')}
+                          aria-label=${this.localize.term('alertClose')}
                       >
                           <slot name="close-icon">${this._defaultCloseIcon()}</slot>
                       </button>`
