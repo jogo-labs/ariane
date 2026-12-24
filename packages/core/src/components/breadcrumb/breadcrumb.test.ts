@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ArBreadcrumb } from './breadcrumb.js';
+import type { ArBreadcrumb } from './breadcrumb.js';
 import { getPart, mockPopoverPanel } from '../../test-utils.js';
 import './index.js';
 import '../breadcrumb-item/index.js';
@@ -52,12 +52,16 @@ function getShadow(el: ArBreadcrumb): ShadowRoot {
 }
 
 /** Crée un mock MediaQueryList minimal pour contrôler isMobile dans les tests. */
-function mockMediaQuery(matches: boolean): MediaQueryList {
-    return {
-        matches,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-    } as unknown as MediaQueryList;
+/** Simule le viewport : `isMobile` vrai = en dessous de `desktop-from` (la requête `min-width` ne correspond pas). */
+function mockViewport(isMobile: boolean): void {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+        () =>
+            ({
+                matches: !isMobile,
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            }) as unknown as MediaQueryList,
+    );
 }
 
 describe('ArBreadcrumb', () => {
@@ -66,10 +70,40 @@ describe('ArBreadcrumb', () => {
     beforeEach(() => {
         // Remplace la query globale par un mock desktop par défaut.
         // Les describe imbriqués peuvent la surcharger dans leur propre beforeEach.
-        ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+        mockViewport(false);
     });
 
-    afterEach(() => el?.remove());
+    afterEach(() => {
+        el?.remove();
+        vi.restoreAllMocks();
+    });
+
+    describe('desktop-from', () => {
+        const markup = `
+            <ar-breadcrumb%ATTR%>
+                <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
+                <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
+            </ar-breadcrumb>`;
+
+        it('vaut 768 par défaut et construit la requête min-width correspondante', async () => {
+            el = await fixture(markup.replace('%ATTR%', ''));
+            expect(el.desktopFrom).toBe(768);
+            expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 768px)');
+        });
+
+        it("lit desktop-from depuis l'attribut et l'utilise comme seuil", async () => {
+            el = await fixture(markup.replace('%ATTR%', ' desktop-from="1024"'));
+            expect(el.desktopFrom).toBe(1024);
+            expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1024px)');
+        });
+
+        it('changer desktop-from recrée la requête', async () => {
+            el = await fixture(markup.replace('%ATTR%', ''));
+            el.desktopFrom = 600;
+            await el.updateComplete;
+            expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 600px)');
+        });
+    });
 
     // ── Rendu sans items ──────────────────────────────────────────────────────
 
@@ -89,7 +123,7 @@ describe('ArBreadcrumb', () => {
 
     describe('layout desktop (isMobile = false)', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+            mockViewport(false);
         });
 
         it("affiche une liste desktop (part='list list--desktop')", async () => {
@@ -194,7 +228,7 @@ describe('ArBreadcrumb', () => {
 
     describe('layout mobile (isMobile = true)', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(true);
+            mockViewport(true);
         });
 
         it('affiche un part="trigger" en mode mobile', async () => {
@@ -317,7 +351,7 @@ describe('ArBreadcrumb', () => {
         });
 
         it('desktop : ne rend pas de part="connector"', async () => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+            mockViewport(false);
             el = await fixture(`
                 <ar-breadcrumb>
                     <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
@@ -332,7 +366,7 @@ describe('ArBreadcrumb', () => {
 
     describe('dropdown mobile', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(true);
+            mockViewport(true);
         });
 
         it("émet ar-breadcrumb-show à l'ouverture du dropdown", async () => {
@@ -467,7 +501,7 @@ describe('ArBreadcrumb', () => {
             expect(event.detail).toEqual({ id: 'my-breadcrumb' });
         });
 
-        it("preventDefault() sur ar-breadcrumb-show bloque l'ouverture", async () => {
+        it('ar-breadcrumb-show et -hide sont informatifs : non annulables, sans -prevented', async () => {
             el = await fixture(`
                 <ar-breadcrumb>
                     <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
@@ -475,123 +509,30 @@ describe('ArBreadcrumb', () => {
                 </ar-breadcrumb>
             `);
             mockPopoverPanel(el);
-            el.addEventListener('ar-breadcrumb-show', (e) => e.preventDefault());
+            const cancelable: boolean[] = [];
+            const prevented = vi.fn();
+            el.addEventListener('ar-breadcrumb-show', (e) => {
+                cancelable.push(e.cancelable);
+                e.preventDefault();
+            });
+            el.addEventListener('ar-breadcrumb-hide', (e) => {
+                cancelable.push(e.cancelable);
+                e.preventDefault();
+            });
+            el.addEventListener('ar-breadcrumb-show-prevented', prevented);
+            el.addEventListener('ar-breadcrumb-hide-prevented', prevented);
 
             const btn = getShadow(el).querySelector('[part="trigger"]') as HTMLButtonElement;
             btn.click();
             await waitForUpdate(el);
-
-            expect(el.open).toBe(false);
-        });
-
-        it('preventDefault() sur ar-breadcrumb-hide bloque la fermeture', async () => {
-            el = await fixture(`
-                <ar-breadcrumb>
-                    <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
-                    <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
-                </ar-breadcrumb>
-            `);
-            mockPopoverPanel(el);
-            const btn = getShadow(el).querySelector('[part="trigger"]') as HTMLButtonElement;
-            btn.click();
             await waitForUpdate(el);
-
-            el.addEventListener('ar-breadcrumb-hide', (e) => e.preventDefault());
-            btn.click();
-            await waitForUpdate(el);
-
             expect(el.open).toBe(true);
-        });
-
-        it("n'émet pas ar-breadcrumb-hide/-hidden quand ar-breadcrumb-show est annulé", async () => {
-            el = await fixture(`
-                <ar-breadcrumb>
-                    <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
-                    <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
-                </ar-breadcrumb>
-            `);
-            mockPopoverPanel(el);
-            el.addEventListener('ar-breadcrumb-show', (e) => e.preventDefault());
-            const hideHandler = vi.fn();
-            const hiddenHandler = vi.fn();
-            el.addEventListener('ar-breadcrumb-hide', hideHandler);
-            el.addEventListener('ar-breadcrumb-hidden', hiddenHandler);
-
-            el.open = true;
-            await waitForUpdate(el);
-            await waitForUpdate(el);
-
-            expect(hideHandler).not.toHaveBeenCalled();
-            expect(hiddenHandler).not.toHaveBeenCalled();
-        });
-
-        it("n'émet pas ar-breadcrumb-show/-shown quand ar-breadcrumb-hide est annulé", async () => {
-            el = await fixture(`
-                <ar-breadcrumb>
-                    <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
-                    <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
-                </ar-breadcrumb>
-            `);
-            mockPopoverPanel(el);
-            const btn = getShadow(el).querySelector('[part="trigger"]') as HTMLButtonElement;
-            btn.click();
-            await waitForUpdate(el);
-
-            el.addEventListener('ar-breadcrumb-hide', (e) => e.preventDefault());
-            const showHandler = vi.fn();
-            const shownHandler = vi.fn();
-            el.addEventListener('ar-breadcrumb-show', showHandler);
-            el.addEventListener('ar-breadcrumb-shown', shownHandler);
-
-            el.open = false;
-            await waitForUpdate(el);
-            await waitForUpdate(el);
-
-            expect(showHandler).not.toHaveBeenCalled();
-            expect(shownHandler).not.toHaveBeenCalled();
-        });
-
-        it('émet ar-breadcrumb-show-prevented (non cancelable) quand ar-breadcrumb-show est annulé', async () => {
-            el = await fixture(`
-                <ar-breadcrumb>
-                    <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
-                    <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
-                </ar-breadcrumb>
-            `);
-            mockPopoverPanel(el);
-            el.addEventListener('ar-breadcrumb-show', (e) => e.preventDefault());
-            let event: CustomEvent | undefined;
-            el.addEventListener('ar-breadcrumb-show-prevented', (e) => {
-                event = e as CustomEvent;
-            });
-            el.open = true;
-            await waitForUpdate(el);
-            await waitForUpdate(el);
-            expect(event).toBeDefined();
-            expect(event?.cancelable).toBe(false);
-        });
-
-        it('émet ar-breadcrumb-hide-prevented (non cancelable) quand ar-breadcrumb-hide est annulé', async () => {
-            el = await fixture(`
-                <ar-breadcrumb>
-                    <ar-breadcrumb-item label="Accueil" href="/"></ar-breadcrumb-item>
-                    <ar-breadcrumb-item label="Page courante"></ar-breadcrumb-item>
-                </ar-breadcrumb>
-            `);
-            mockPopoverPanel(el);
-            const btn = getShadow(el).querySelector('[part="trigger"]') as HTMLButtonElement;
-            btn.click();
-            await waitForUpdate(el);
-            el.addEventListener('ar-breadcrumb-hide', (e) => e.preventDefault());
-            let event: CustomEvent | undefined;
-            el.addEventListener('ar-breadcrumb-hide-prevented', (e) => {
-                event = e as CustomEvent;
-            });
             btn.click();
             await waitForUpdate(el);
             await waitForUpdate(el);
-            expect(event).toBeDefined();
-            expect(event?.cancelable).toBe(false);
+            expect(el.open).toBe(false);
+            expect(cancelable).toEqual([false, false]);
+            expect(prevented).not.toHaveBeenCalled();
         });
     });
 
@@ -599,7 +540,7 @@ describe('ArBreadcrumb', () => {
 
     describe('attribut open — mode desktop', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+            mockViewport(false);
         });
 
         it("open=true n'émet pas d'événement en mode desktop", async () => {
@@ -623,7 +564,7 @@ describe('ArBreadcrumb', () => {
 
     describe('mise à jour réactive', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+            mockViewport(false);
         });
 
         it('met à jour le rendu quand le label du dernier item change', async () => {
@@ -644,7 +585,7 @@ describe('ArBreadcrumb', () => {
 
     describe('slot separator', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+            mockViewport(false);
         });
 
         const withSeparator = `
@@ -714,7 +655,7 @@ describe('ArBreadcrumb', () => {
         });
 
         it("n'affiche pas le séparateur en mobile (indicateur à la place)", async () => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(true);
+            mockViewport(true);
             el = await fixture(withSeparator);
             const items = itemsOf(el);
             expect(getPart(items[1]!, 'separator')).toBeNull();
@@ -726,7 +667,7 @@ describe('ArBreadcrumb', () => {
 
     describe('accessibilité', () => {
         beforeEach(() => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(false);
+            mockViewport(false);
         });
 
         it('le nav a role="navigation"', async () => {
@@ -777,7 +718,7 @@ describe('ArBreadcrumb', () => {
         });
 
         it('lang="en" traduit le texte du trigger mobile', async () => {
-            ArBreadcrumb.mobileQuery = mockMediaQuery(true);
+            mockViewport(true);
             document.body.innerHTML = `
             <ar-breadcrumb lang="en">
                 <ar-breadcrumb-item href="/" label="Home"></ar-breadcrumb-item>

@@ -6,6 +6,7 @@ import { warn } from '../../utils/warn.js';
 import { LocalizeController } from '../../controllers/localize.controller.js';
 import { ArianeElement } from '../../base/ariane-element.js';
 import { emitEvent } from '../../utils/emit-event.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 
 /** Objet de configuration d'un webcomposant ArAlert */
 export class ArAlertConfig {
@@ -248,8 +249,9 @@ export class ArAlert extends ArianeElement {
         this.hidden = true;
         emitEvent(this, 'ar-alert-closed');
 
-        const $focusableElement = document.getElementById(
-            `${(this.nextFocus as string).replace('#', '')}`,
+        const $focusableElement = getElementByIdInRoot(
+            this,
+            (this.nextFocus as string).replace('#', ''),
         );
         if (!$focusableElement) {
             warn(

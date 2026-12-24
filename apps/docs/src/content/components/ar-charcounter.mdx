@@ -43,16 +43,16 @@ variants:
     - name: label
       label: Label personnalisé
       description: |
-          La prop `label` accepte la syntaxe `"singulier|pluriel"` — le composant choisit
-          automatiquement la forme selon le nombre de caractères restants. Le même label
+          L'attribut `unit-label` (le mot affiché après le chiffre) accepte la syntaxe `"singulier|pluriel"` — le composant choisit
+          automatiquement la forme selon le nombre de caractères restants. Le même texte
           est utilisé dans les annonces `aria-live` : l'annonce de passage en avertissement
           dit par exemple _"1 caractère restant"_ ou _"12 caractères restants"_.
-          Sans pipe, le label est utilisé tel quel, quel que soit le nombre.
+          Sans pipe, le texte est utilisé tel quel, quel que soit le nombre.
       html: |
           <div class="ar-field-group" style="max-width:400px;">
               <label class="ar-label" for="cc-label">Bio</label>
               <textarea class="ar-input" id="cc-label" rows="3"></textarea>
-              <ar-charcounter id="cc-label-counter" for="cc-label" max="150" label="character remaining|characters remaining"></ar-charcounter>
+              <ar-charcounter id="cc-label-counter" for="cc-label" max="150" unit-label="character remaining|characters remaining"></ar-charcounter>
           </div>
 ---
 

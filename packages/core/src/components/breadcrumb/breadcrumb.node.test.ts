@@ -8,9 +8,9 @@ describe('ar-breadcrumb sans DOM (Node)', () => {
         await expect(import('./breadcrumb.js')).resolves.toHaveProperty('ArBreadcrumb');
     });
 
-    it("n'accède à window.matchMedia qu'à l'usage : mobileQuery vaut null sans window", async () => {
+    it("expose desktop-from sans accéder à window.matchMedia à l'import", async () => {
         const { ArBreadcrumb } = await import('./breadcrumb.js');
 
-        expect(ArBreadcrumb.mobileQuery).toBeNull();
+        expect(ArBreadcrumb.elementProperties.has('desktopFrom')).toBe(true);
     });
 });

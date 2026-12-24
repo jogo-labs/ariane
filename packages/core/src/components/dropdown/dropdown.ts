@@ -8,6 +8,7 @@ import { emitEvent } from '../../utils/emit-event.js';
 import { ArianeElement } from '../../base/ariane-element.js';
 import panelStyles from '../../styles/shared/panel.styles.js';
 import styles from './dropdown.styles.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 
 const DISABLED = ':disabled, [aria-disabled="true"]';
 
@@ -49,11 +50,9 @@ export type ArDropdownPlacement =
  * @cssState open     - Le panel est ouvert.
  * @cssState disabled - Le composant est désactivé.
  *
- * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-show           - Émis avant l'ouverture. @cancelable
- * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-show-prevented - Émis si ar-dropdown-show est annulé.
+ * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-show           - Émis avant l'ouverture (informatif, non annulable).
  * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-shown          - Émis après l'ouverture.
- * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-hide           - Émis avant la fermeture. @cancelable
- * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-hide-prevented - Émis si ar-dropdown-hide est annulé.
+ * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-hide           - Émis avant la fermeture (informatif, non annulable).
  * @event {CustomEvent<{ id: string | undefined }>} ar-dropdown-hidden         - Émis après la fermeture.
  * @event {CustomEvent<{ id: string | undefined, item: ArDropdownItem }>} ar-dropdown-select - En mode menu, à l'activation d'un item (clic, Entrée, Espace) ; `item` est l'`ar-dropdown-item` activé. Sans annulation, le menu se ferme. @cancelable
  *
@@ -104,6 +103,7 @@ export class ArDropdown extends ArianeElement {
         // s'enregistre lui-même via host.addController(), pas besoin de conserver la référence
         new ToggleController(this, {
             eventPrefix: 'ar-dropdown',
+            cancelable: false,
             onShow: () => this._onShow(),
             onHide: () => this._onHide(),
         });
@@ -189,8 +189,7 @@ export class ArDropdown extends ArianeElement {
 
     private get _resolvedTrigger(): HTMLElement | null {
         if (this.triggerId) {
-            const root = this.getRootNode() as Document | ShadowRoot;
-            return root.getElementById(this.triggerId);
+            return getElementByIdInRoot(this, this.triggerId);
         }
         const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="trigger"]');
         return (slot?.assignedElements({ flatten: true })[0] as HTMLElement | undefined) ?? null;

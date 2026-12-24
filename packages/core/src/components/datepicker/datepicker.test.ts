@@ -126,51 +126,25 @@ describe('ArDatepicker', () => {
             expect(el.open).toBe(true);
         });
 
-        it('canceller ar-datepicker-hide maintient le panel ouvert sans boucle', async () => {
+        it('ar-datepicker-show et -hide sont informatifs : non annulables, sans effet sur open', async () => {
+            const cancelable: boolean[] = [];
+            el.addEventListener('ar-datepicker-show', (e) => {
+                cancelable.push(e.cancelable);
+                e.preventDefault();
+            });
+            el.addEventListener('ar-datepicker-hide', (e) => {
+                cancelable.push(e.cancelable);
+                e.preventDefault();
+            });
             el.open = true;
             await waitForUpdate(el);
-            el.addEventListener('ar-datepicker-hide', (e) => e.preventDefault());
+            await waitForUpdate(el);
+            expect(el.open).toBe(true);
             el.open = false;
             await waitForUpdate(el);
-            // Le panel doit rester ouvert et la propriété doit être revenue à true
-            expect(el.open).toBe(true);
-        });
-
-        it("ne déplace pas le focus vers l'input si ar-datepicker-hide est annulé après sélection", async () => {
-            el = await fixture('<ar-datepicker value="2026-06-12"></ar-datepicker>');
-            el.open = true;
             await waitForUpdate(el);
-            el.addEventListener('ar-datepicker-hide', (e) => e.preventDefault());
-
-            const dayBtn = el.shadowRoot?.querySelector<HTMLButtonElement>(
-                '[part~="day"][tabindex="0"]',
-            );
-            dayBtn?.focus();
-            dayBtn?.click();
-            await waitForUpdate(el);
-
-            expect(el.open).toBe(true);
-            expect(el.shadowRoot?.activeElement).not.toBe(el.inputElement);
-        });
-
-        it('canceller ar-datepicker-show maintient le panel fermé sans boucle', async () => {
-            el.addEventListener('ar-datepicker-show', (e) => e.preventDefault());
-            el.open = true;
-            await waitForUpdate(el);
-            // Le panel doit rester fermé et la propriété doit être revenue à false
             expect(el.open).toBe(false);
-        });
-
-        it("ne boucle pas à l'infini si hide et show sont tous les deux annulés", async () => {
-            el = await fixture('<ar-datepicker></ar-datepicker>');
-            el.addEventListener('ar-datepicker-show', (e) => e.preventDefault());
-            el.addEventListener('ar-datepicker-hide', (e) => e.preventDefault());
-            // Tenter d'ouvrir ne doit pas bloquer
-            el.open = true;
-            await el.updateComplete;
-            await new Promise((r) => setTimeout(r, 50));
-            // Le panel doit rester fermé (show annulé)
-            expect(el.open).toBe(false);
+            expect(cancelable).toEqual([false, false]);
         });
 
         it('les cellules jour portent le rôle transverse "control"', async () => {

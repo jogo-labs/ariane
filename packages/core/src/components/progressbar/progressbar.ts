@@ -15,7 +15,9 @@ export class ArProgressbarConfig {
  * @summary Affiche l'avancement d'une opération en cours sous forme de barre horizontale. À utiliser pour un upload de fichier, un parcours en plusieurs étapes, ou toute tâche à progression mesurable.
  * @display demo
  *
- * La valeur de `percent` est automatiquement bornée entre 0 et 100.
+ * La valeur de `percent` est automatiquement bornée entre 0 et 100 ; une valeur non numérique vaut 0.
+ * Le nom accessible de la barre est le texte du label seul : le pourcentage est porté par `aria-valuenow`,
+ * il n'est pas lu deux fois.
  * Le label est fourni via le slot par défaut, affiché avant le pourcentage.
  *
  * @slot - Label décrivant ce que mesure la barre (ex: "Chargement du fichier").
@@ -56,12 +58,15 @@ export class ArProgressbar extends ArianeElement {
     }
 
     override render(): TemplateResult {
-        // Clamp défensif : même si la propriété est bornée, une valeur HTML arbitraire peut passer
-        const percentValue = Math.max(0, Math.min(100, this.percent));
+        // Clamp défensif : une valeur HTML arbitraire peut passer. Une valeur non numérique (NaN,
+        // `percent="abc"`) vaut 0 : jamais « NaN% » ni `aria-valuenow="NaN"`.
+        const percentValue = Number.isFinite(this.percent)
+            ? Math.max(0, Math.min(100, this.percent))
+            : 0;
 
         return html` <div part="progressbar">
             <p part="label" id="progressbar-label">
-                <span part="label-text">
+                <span part="label-text" id="progressbar-label-text">
                     <slot></slot>
                 </span>
                 <strong part="percent">${percentValue}%</strong>
@@ -71,7 +76,7 @@ export class ArProgressbar extends ArianeElement {
                     part="bar"
                     style=${styleMap({ width: percentValue + '%' })}
                     role="progressbar"
-                    aria-labelledby="progressbar-label"
+                    aria-labelledby="progressbar-label-text"
                     aria-valuenow="${percentValue}"
                     aria-valuemin="0"
                     aria-valuemax="100"

@@ -25,8 +25,8 @@ describe('ArCharcounter', () => {
         });
 
         it('warnThreshold vaut 20', () => expect(el.warnThreshold).toBe(20));
-        it('label vaut undefined par défaut (traduit dynamiquement)', () =>
-            expect(el.label).toBeUndefined());
+        it('unitLabel vaut undefined par défaut (traduit dynamiquement)', () =>
+            expect(el.unitLabel).toBeUndefined());
         it('state vaut "normal"', () => expect(el.state).toBe('normal'));
         it('state="normal" est réfléchi comme attribut', () =>
             expect(el.getAttribute('state')).toBe('normal'));
@@ -43,12 +43,12 @@ describe('ArCharcounter', () => {
             expect(el.warnThreshold).toBe(30);
         });
 
-        it("lit label depuis l'attribut", async () => {
+        it("lit unit-label depuis l'attribut", async () => {
             document.body.innerHTML = '<textarea id="f"></textarea>';
             el = await fixture(
-                '<ar-charcounter for="f" max="200" label="remaining"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" unit-label="remaining"></ar-charcounter>',
             );
-            expect(el.label).toBe('remaining');
+            expect(el.unitLabel).toBe('remaining');
         });
     });
 
@@ -526,7 +526,7 @@ describe('ArCharcounter', () => {
         it('affiche la forme singulier quand remaining = 1', async () => {
             document.body.innerHTML = `<textarea id="f">${'x'.repeat(199)}</textarea>`;
             el = await fixture(
-                '<ar-charcounter for="f" max="200" label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
             expect(getPart(el, 'label')?.textContent).toBe('caractère restant');
         });
@@ -534,7 +534,7 @@ describe('ArCharcounter', () => {
         it('affiche la forme pluriel quand remaining = 0', async () => {
             document.body.innerHTML = `<textarea id="f">${'x'.repeat(200)}</textarea>`;
             el = await fixture(
-                '<ar-charcounter for="f" max="200" label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
             expect(getPart(el, 'label')?.textContent).toBe('caractères restants');
         });
@@ -542,7 +542,7 @@ describe('ArCharcounter', () => {
         it('affiche la forme pluriel quand remaining = 5', async () => {
             document.body.innerHTML = `<textarea id="f">${'x'.repeat(195)}</textarea>`;
             el = await fixture(
-                '<ar-charcounter for="f" max="200" label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
             expect(getPart(el, 'label')?.textContent).toBe('caractères restants');
         });
@@ -550,7 +550,7 @@ describe('ArCharcounter', () => {
         it('affiche la forme singulier quand remaining = -1 (dépassement de 1)', async () => {
             document.body.innerHTML = `<textarea id="f">${'x'.repeat(201)}</textarea>`;
             el = await fixture(
-                '<ar-charcounter for="f" max="200" label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
             expect(getPart(el, 'label')?.textContent).toBe('caractère restant');
         });
@@ -558,7 +558,7 @@ describe('ArCharcounter', () => {
         it('utilise le label tel quel si pas de pipe (compat descendante)', async () => {
             document.body.innerHTML = '<textarea id="f"></textarea>';
             el = await fixture(
-                '<ar-charcounter for="f" max="200" label="restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="200" unit-label="restants"></ar-charcounter>',
             );
             expect(getPart(el, 'label')?.textContent).toBe('restants');
         });
@@ -674,7 +674,7 @@ describe('ArCharcounter', () => {
         it('annonce le warning avec le label pluralisé (pluriel)', async () => {
             document.body.innerHTML = '<textarea id="f"></textarea>';
             el = await fixture(
-                '<ar-charcounter for="f" max="10" warn-threshold="6" label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="10" warn-threshold="6" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
             const field = document.getElementById('f') as HTMLTextAreaElement;
             field.value = 'xxxxx';
@@ -690,7 +690,7 @@ describe('ArCharcounter', () => {
         it('annonce le warning avec le label pluralisé (singulier)', async () => {
             document.body.innerHTML = '<textarea id="f"></textarea>';
             el = await fixture(
-                '<ar-charcounter for="f" max="10" warn-threshold="5" label="caractère restant|caractères restants"></ar-charcounter>',
+                '<ar-charcounter for="f" max="10" warn-threshold="5" unit-label="caractère restant|caractères restants"></ar-charcounter>',
             );
             const field = document.getElementById('f') as HTMLTextAreaElement;
             field.value = 'xxxxxxxxx';

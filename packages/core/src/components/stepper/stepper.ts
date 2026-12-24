@@ -16,8 +16,10 @@ import { renderDesktop, renderMobile, pushItemRenderState } from './stepper.rend
 import { ArStepperItem } from '../stepper-item/stepper-item.js';
 import { warn } from '../../utils/warn.js';
 import { LocalizeController } from '../../controllers/localize.controller.js';
+import { MediaQueryController } from '../../controllers/media-query.controller.js';
 import { ArianeElement } from '../../base/ariane-element.js';
 import { emitEvent, type ArEventDetail } from '../../utils/emit-event.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 
 /** Détail de l'événement émis lors d'une demande ou d'une confirmation de changement d'étape */
 export interface ArStepperStepChangeDetail extends ArEventDetail {
@@ -171,8 +173,6 @@ export class ArStepper extends ArianeElement {
 
     private _originalParent: ParentNode | null = null;
     private _originalNextSibling: ChildNode | null = null;
-    private _mediaQueryList: MediaQueryList | undefined;
-    private _responsiveQuery: string | undefined;
     private _dropdownAttached = false;
     // Distingue le tout premier cycle updated() (où `currentPath` "change" par rapport à sa
     // valeur pré-upgrade non définie) des transitions réelles ultérieures. `this.hasUpdated`
@@ -189,9 +189,11 @@ export class ArStepper extends ArianeElement {
         const next = event.relatedTarget;
         if (next instanceof Node && !this.contains(next)) this._pendingFocusPath = undefined;
     };
-    private readonly _onMediaQueryChange = (event: MediaQueryListEvent) => {
-        this.applyResponsiveMode(event.matches);
-    };
+    private readonly _media = new MediaQueryController(
+        this,
+        () => `(min-width: ${this.desktopFrom}px)`,
+        (matches) => this.applyResponsiveMode(matches),
+    );
 
     // ── Controllers ──────────────────────────────────────────────────────────
 
@@ -243,15 +245,15 @@ export class ArStepper extends ArianeElement {
     // ── Lifecycle ────────────────────────────────────────────────────────────
 
     override connectedCallback() {
-        super.connectedCallback();
+        // Avant `super` : le contrôleur de media query peut téléporter dès la connexion.
         if (!this._originalParent && this.parentNode) {
             this._originalParent = this.parentNode;
             this._originalNextSibling = this.nextSibling;
         }
+        super.connectedCallback();
 
         this.addEventListener('scroll-follow-change', this.handleScrollChange as EventListener);
         this.addEventListener('focusout', this._onFocusOut);
-        this.setupResponsiveMode();
 
         // Fallback pour les items déjà présents dans le DOM avant que le provider soit prêt.
         // On attend la définition des tags réellement utilisés (pas un préfixe supposé) pour
@@ -270,7 +272,6 @@ export class ArStepper extends ArianeElement {
     override disconnectedCallback() {
         this.removeEventListener('scroll-follow-change', this.handleScrollChange as EventListener);
         this.removeEventListener('focusout', this._onFocusOut);
-        this.teardownResponsiveMode();
         super.disconnectedCallback();
     }
 
@@ -441,34 +442,11 @@ export class ArStepper extends ArianeElement {
     }
 
     private setupResponsiveMode(): void {
-        if (!this.isConnected) {
-            this.teardownResponsiveMode();
-            return;
-        }
-
         // Si desktopTarget a été retiré, on restaure la position d'origine
         if (!this.desktopTarget) {
             this._restoreToOriginalContainer();
         }
-
-        const query = `(min-width: ${this.desktopFrom}px)`;
-        if (this._mediaQueryList && this._responsiveQuery === query) {
-            this.applyResponsiveMode(this._mediaQueryList.matches);
-            return;
-        }
-
-        this.teardownResponsiveMode();
-
-        this._responsiveQuery = query;
-        this._mediaQueryList = window.matchMedia(query);
-        this._mediaQueryList.addEventListener('change', this._onMediaQueryChange);
-        this.applyResponsiveMode(this._mediaQueryList.matches);
-    }
-
-    private teardownResponsiveMode(): void {
-        this._mediaQueryList?.removeEventListener('change', this._onMediaQueryChange);
-        this._mediaQueryList = undefined;
-        this._responsiveQuery = undefined;
+        this._media.refresh();
     }
 
     private applyResponsiveMode(matches: boolean): void {
@@ -491,7 +469,7 @@ export class ArStepper extends ArianeElement {
 
     private _teleportToTarget(): void {
         if (!this.desktopTarget) return;
-        const target = document.getElementById(this.desktopTarget);
+        const target = getElementByIdInRoot(this, this.desktopTarget);
         if (!target) {
             warn('ar-stepper', `desktop-target "${this.desktopTarget}" introuvable.`);
             return;

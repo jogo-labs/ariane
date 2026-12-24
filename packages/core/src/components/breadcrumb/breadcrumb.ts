@@ -13,13 +13,14 @@ import { breadcrumbContext } from '../../context/breadcrumb.context.js';
 import { ArBreadcrumbItem } from '../breadcrumb-item/breadcrumb-item.js';
 import { AnchoredController } from '../../controllers/anchored.controller.js';
 import { LocalizeController } from '../../controllers/localize.controller.js';
+import { MediaQueryController } from '../../controllers/media-query.controller.js';
 
 /**
  * @summary Affiche un fil de liens qui montre à l'utilisateur sa position dans la hiérarchie du site, avec un affichage adapté au mobile et au desktop.
  * @display demo
  * @localized
  *
- * En dessous de 768px de largeur de viewport, les liens intermédiaires sont masqués
+ * En dessous de `desktop-from` (768px par défaut) de largeur de viewport, les liens intermédiaires sont masqués
  * derrière un dropdown. Le premier lien reste toujours visible sous forme d'un bouton
  * "Retour".
  *
@@ -52,11 +53,9 @@ import { LocalizeController } from '../../controllers/localize.controller.js';
  *
  * @cssState open - Le panel mobile est ouvert.
  *
- * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-show           - Émis avant l'ouverture du dropdown mobile. @cancelable
- * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-show-prevented - Émis si ar-breadcrumb-show est annulé.
+ * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-show           - Émis avant l'ouverture du dropdown mobile (informatif, non annulable).
  * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-shown          - Émis après l'ouverture du dropdown mobile.
- * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-hide           - Émis avant la fermeture du dropdown mobile. @cancelable
- * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-hide-prevented - Émis si ar-breadcrumb-hide est annulé.
+ * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-hide           - Émis avant la fermeture du dropdown mobile (informatif, non annulable).
  * @event {CustomEvent<{ id: string | undefined }>} ar-breadcrumb-hidden         - Émis après la fermeture du dropdown mobile.
  *
  * @tagname ar-breadcrumb
@@ -66,29 +65,24 @@ export class ArBreadcrumb extends ArianeElement {
 
     private readonly localize = new LocalizeController(this);
 
-    private static _mobileQuery: MediaQueryList | null = null;
-
     /**
-     * Créée au premier accès, pas à la définition de la classe : `window` n'existe pas hors
-     * navigateur (Node, rendu serveur), et un accès direct ferait échouer l'import du module.
-     * `null` sans `window.matchMedia`. Assignable (les tests y injectent un mock).
+     * Largeur de viewport (px) à partir de laquelle le fil d'Ariane est affiché en entier (desktop).
+     * En dessous, il est condensé dans un dropdown. Même modèle que `desktop-from` d'`ar-stepper`.
      */
-    static get mobileQuery(): MediaQueryList | null {
-        if (
-            !ArBreadcrumb._mobileQuery &&
-            typeof window !== 'undefined' &&
-            typeof window.matchMedia === 'function'
-        ) {
-            ArBreadcrumb._mobileQuery = window.matchMedia('(max-width: 767px)');
-        }
-        return ArBreadcrumb._mobileQuery;
-    }
+    @property({ type: Number, attribute: 'desktop-from', reflect: true, useDefault: true })
+    desktopFrom = 768;
 
-    static set mobileQuery(query: MediaQueryList | null) {
-        ArBreadcrumb._mobileQuery = query;
-    }
+    /** `matchMedia` n'existe pas hors navigateur (rendu serveur) : desktop par défaut. */
+    @state() private isMobile = false;
 
-    @state() private isMobile: boolean = ArBreadcrumb.mobileQuery?.matches ?? false;
+    private readonly _media = new MediaQueryController(
+        this,
+        () => `(min-width: ${this.desktopFrom}px)`,
+        (matches) => {
+            this.isMobile = !matches;
+        },
+        true,
+    );
 
     /**
      * Contrôle programmatique du panel mobile. Reflété comme attribut HTML.
@@ -134,6 +128,7 @@ export class ArBreadcrumb extends ArianeElement {
         // s'enregistre lui-même via host.addController(), pas besoin de conserver la référence
         new ToggleController(this, {
             eventPrefix: 'ar-breadcrumb',
+            cancelable: false,
             shouldToggle: () => this.isMobile,
             skipInitialTransition: true,
             onShow: () => this._onShow(),
@@ -147,7 +142,6 @@ export class ArBreadcrumb extends ArianeElement {
 
     override connectedCallback(): void {
         super.connectedCallback();
-        ArBreadcrumb.mobileQuery?.addEventListener('change', this._handleMediaChange);
         // Fallback pour les items déjà présents dans le DOM avant que le provider soit prêt.
         // On attend la définition des tags réellement utilisés (pas un préfixe supposé) pour
         // fonctionner aussi bien avec des tags renommés indépendamment (import headless).
@@ -161,12 +155,8 @@ export class ArBreadcrumb extends ArianeElement {
         );
     }
 
-    override disconnectedCallback(): void {
-        super.disconnectedCallback();
-        ArBreadcrumb.mobileQuery?.removeEventListener('change', this._handleMediaChange);
-    }
-
     override willUpdate(changed: PropertyValues<this>): void {
+        if (changed.has('desktopFrom') && this.hasUpdated) this._media.refresh();
         this._pushRenderState();
         // Le panel mobile disparaît du rendu en desktop : fermer directement le popover (avant que
         // son nœud ne soit retiré du DOM par le rendu) pour garder son état interne synchronisé, et
@@ -320,8 +310,4 @@ export class ArBreadcrumb extends ArianeElement {
         this._popover.hide();
         emitEvent(this, 'ar-breadcrumb-hidden');
     }
-
-    private _handleMediaChange = (): void => {
-        this.isMobile = ArBreadcrumb.mobileQuery?.matches ?? false;
-    };
 }

@@ -4,9 +4,9 @@ title: Progressbar
 variants:
     - name: default
       label: Par défaut
-      description: Barre de progression sans attribut — affiche l'état 0 % sans label.
+      description: Barre de progression sans attribut `percent` — affiche l'état 0 %.
       html: |
-          <ar-progressbar></ar-progressbar>
+          <ar-progressbar>Chargement</ar-progressbar>
     - name: upload
       label: Upload
       description: Suivi de l'upload d'un fichier.
@@ -29,13 +29,17 @@ import WcagRef from '../../components/WcagRef.astro';
 - `role="progressbar"`, `aria-valuenow`, `aria-valuemin` et `aria-valuemax` posés sur la barre —
   la progression est vocalisée automatiquement par les lecteurs d'écran
   (<WcagRef criterion="4.1.2" summary="Name, Role, Value : tout composant UI doit exposer son nom, rôle et valeur (états inclus) aux technologies d'assistance." />).
-- La valeur de `aria-labelledby` pointe sur le label slotté, pas sur un texte invisible —
-  le contexte de la progression est toujours visible et vocalisé simultanément.
+- La valeur de `aria-labelledby` pointe sur le label slotté seul, pas sur un texte invisible ni sur
+  le pourcentage — le contexte de la progression est visible et vocalisé, et le pourcentage n'est
+  lu qu'une fois, par `aria-valuenow`.
+- Un `percent` non numérique vaut 0 (avertissement en développement) : jamais « NaN% ».
 
 ### À votre charge
 
 - **Fournir un label explicite dans le slot.** Sans slot, la barre n'a pas de contexte — le
   lecteur d'écran annoncera "75%" sans préciser quoi. Utilisez un texte descriptif
   ("Chargement du fichier", "Progression de l'inscription").
+- **Une durée inconnue n'a pas de barre.** `ar-progressbar` n'a pas d'état indéterminé : pour une
+  opération dont la durée est inconnue, utilisez `ar-spinner`.
 - **Mettre à jour `percent` au fil de l'avancement.** Le composant ne suit pas l'avancement
   automatiquement — c'est à vous d'incrémenter la valeur au rythme réel de l'opération.

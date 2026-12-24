@@ -3,6 +3,7 @@ import { property, query, state } from 'lit/decorators.js';
 import { warn } from '../../utils/warn.js';
 import { prefersReducedMotion } from '../../utils/media.js';
 import { ToggleController } from '../../controllers/toggle.controller.js';
+import { getElementByIdInRoot } from '../../utils/get-element-by-id.js';
 import { emitEvent } from '../../utils/emit-event.js';
 import { ArianeElement } from '../../base/ariane-element.js';
 import styles from './collapse.styles.js';
@@ -203,7 +204,7 @@ export class ArCollapse extends ArianeElement {
     }
 
     private _attachExternalTrigger(): void {
-        const el = document.getElementById(this.triggerId);
+        const el = getElementByIdInRoot(this, this.triggerId);
         if (!el) {
             warn('ar-collapse', `Aucun élément trouvé avec l'id "${this.triggerId}".`);
             return;
